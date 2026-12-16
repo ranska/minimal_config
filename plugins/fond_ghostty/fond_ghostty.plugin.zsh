@@ -1,35 +1,44 @@
 # fond : choisir l'image de fond de Ghostty avec fzf, en l'essayant en direct.
 #
-#   fond                 choisit parmi les images des dossiers mémorisés
-#   fond DOSSIER         mémorise ce dossier, puis choisit
-#   fond IMAGE           met directement cette image
-#   fond aucun           retire l'image de fond
-#   fond opacite 0.4     règle l'opacité, de 0 (invisible) à 1
-#   fond dossiers        liste les dossiers mémorisés
-#   fond oublier DOSSIER retire un dossier de la liste
+#   fond                      choisit parmi les images des dossiers mémorisés
+#   fond DOSSIER              mémorise ce dossier, puis choisit
+#   fond IMAGE                met directement cette image
+#   fond fav                  choisit parmi les favoris
+#   fond fav ajouter [IMAGE]  ajoute l'image donnée, ou celle affichée
+#   fond fav retirer [IMAGE]  retire l'image donnée, ou celle affichée
+#   fond fav liste            liste les favoris
+#   fond aucun                retire l'image de fond
+#   fond opacite 0.4          règle l'opacité, de 0 (invisible) à 1
+#   fond dossiers             liste les dossiers mémorisés
+#   fond oublier DOSSIER      retire un dossier de la liste
+#
+# Dans la liste : flèches pour essayer, Ctrl+F pour ajouter l'image aux favoris
+# ou l'en retirer, Entrée pour garder, Échap pour annuler.
 #
 # Images PNG et JPEG, les seules que Ghostty accepte (1.2 ou plus récent).
+# La configuration de Ghostty doit contenir : config-file = ?fond
 
-typeset -g _fond_appliquer=${${(%):-%x}:A:h}/appliquer.sh
+typeset -g _fond_ici=${${(%):-%x}:A:h}
 
 fond() {
   emulate -L zsh
   local memoire=${XDG_STATE_HOME:-$HOME/.local/state}/fond_ghostty/dossiers
-  local reglage=${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/fond
   local -a dossiers
   [[ -r $memoire ]] && dossiers=( ${(f)"$(<$memoire)"} )
 
   case ${1:-} in
     -h|--help|aide)
-      sed -n '3,12s/^# \{0,1\}//p' ${_fond_appliquer:h}/fond_ghostty.plugin.zsh
+      sed -n '3,17s/^# \{0,1\}//p' $_fond_ici/fond_ghostty.plugin.zsh
       return ;;
+    fav|favoris)
+      _fond_favoris "${@[2,-1]}"; return ;;
     aucun)
-      $_fond_appliquer --aucun; _fond_bilan $?; return ;;
+      $_fond_ici/appliquer.sh --aucun; _fond_bilan $?; return ;;
     opacite|opacité)
       if [[ ${2:-} != (0|1|0.<->|1.0) ]]; then
         print -u2 "fond : donnez une opacité entre 0 et 1, par exemple 0.4"; return 2
       fi
-      $_fond_appliquer --opacite $2; _fond_bilan $?; return ;;
+      $_fond_ici/appliquer.sh --opacite $2; _fond_bilan $?; return ;;
     dossiers)
       print -l -- $dossiers; return ;;
     oublier)
@@ -38,44 +47,89 @@ fond() {
     '') ;;
     *)
       if [[ -d $1 ]]; then
-        dossiers=( ${(u)dossiers} ${1:A} ); dossiers=( ${(u)dossiers} )
+        dossiers+=( ${1:A} ); dossiers=( ${(u)dossiers} )
         mkdir -p ${memoire:h} && print -l -- $dossiers > $memoire
-      elif [[ ${1:l} == *.(png|jpg|jpeg) && -r $1 ]]; then
-        $_fond_appliquer ${1:A}; _fond_bilan $?; return
+      elif _fond_image $1; then
+        $_fond_ici/appliquer.sh ${1:A}; _fond_bilan $?; return
       else
         print -u2 "fond : ni un dossier, ni une image PNG ou JPEG : $1"; return 2
       fi ;;
   esac
 
-  (( $+commands[fzf] )) || { print -u2 "fond : fzf est absent"; return 1 }
   (( $#dossiers )) || dossiers=( ~/Images(N/) ~/Pictures(N/) /usr/share/backgrounds(N/) )
   (( $#dossiers )) || { print -u2 "fond : indiquez un dossier d'images : fond DOSSIER"; return 1 }
 
+  # La photothèque de macOS est laissée de côté.
+  find -L $dossiers -name '*.photoslibrary' -prune -o -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 2>/dev/null |
+    _fond_choisir 'fond> '
+}
+
+_fond_favoris() {
+  emulate -L zsh
+  local -a favoris
+  case ${1:-} in
+    '')
+      favoris=( ${(f)"$($_fond_ici/favoris.sh liste)"} )
+      if (( ! $#favoris )); then
+        print -u2 "fond : aucun favori. Ajoutez-en avec Ctrl+F dans la liste, ou « fond fav ajouter »."
+        return 1
+      fi
+      print -rNn -- $favoris | _fond_choisir 'favoris> ' ;;
+    liste)
+      $_fond_ici/favoris.sh liste ;;
+    ajouter|retirer)
+      local image=${2:-$(_fond_actuelle)}
+      [[ -n $image ]] || { print -u2 "fond : aucune image affichée ; donnez un chemin"; return 1 }
+      # Une image effacée du disque doit pouvoir quitter la liste.
+      if [[ $1 == ajouter ]] && ! _fond_image $image; then
+        print -u2 "fond : ce n'est pas une image PNG ou JPEG lisible : $image"; return 2
+      fi
+      $_fond_ici/favoris.sh $1 ${image:A} && $_fond_ici/favoris.sh etat ${image:A} ;;
+    *)
+      print -u2 "usage : fond fav [ajouter [IMAGE] | retirer [IMAGE] | liste]"; return 2 ;;
+  esac
+}
+
+# Reçoit des chemins séparés par des octets nuls ; $1 est l'invite de fzf.
+_fond_choisir() {
+  emulate -L zsh
+  (( $+commands[fzf] )) || { print -u2 "fond : fzf est absent"; return 1 }
+
   # L'événement « focus » suit chaque déplacement ; les anciens fzf ne le
   # connaissent pas, on se contente alors des flèches.
-  local essai='execute-silent("$FOND_APPLIQUER" {})' touches
+  local essai='execute-silent("$FOND_ICI/appliquer.sh" {})' touches
   fzf --bind focus:ignore --filter x </dev/null &>/dev/null
   if (( $? < 2 )); then touches="focus:$essai"; else touches="up:up+$essai,down:down+$essai"; fi
+  touches+=',ctrl-f:execute-silent("$FOND_ICI/favoris.sh" basculer {})+refresh-preview'
 
-  local avant existait=0 choix
+  local reglage=${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/fond avant existait=0 choix
   [[ -r $reglage ]] && { existait=1; avant=$(<$reglage) }
 
-  # La liste n'affiche que le dossier et le nom du fichier, pas tout le chemin.
-  choix=$(find -L $dossiers -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 2>/dev/null |
-    FOND_APPLIQUER=$_fond_appliquer fzf --read0 --no-multi --delimiter / --with-nth -2.. \
-      --prompt 'fond> ' --bind $touches \
-      --header '↑ ↓ : essayer   Entrée : garder   Échap : annuler')
+  # La liste n'affiche que le dossier et le nom ; l'aperçu, d'une ligne, donne
+  # le chemin complet et l'étoile des favoris.
+  choix=$(FOND_ICI=$_fond_ici fzf --read0 --no-multi --delimiter / --with-nth -2.. \
+      --height 40% --layout reverse --border --prompt $1 --bind $touches \
+      --preview '"$FOND_ICI/favoris.sh" etat {}' --preview-window up:1:noborder \
+      --header '↑ ↓ essayer · Ctrl+F favori · Entrée garder · Échap annuler')
 
   if [[ -n $choix ]]; then
-    $_fond_appliquer $choix; _fond_bilan $?
+    $_fond_ici/appliquer.sh $choix; _fond_bilan $?
   else
     if (( existait )); then print -r -- $avant > $reglage; else rm -f -- $reglage; fi
-    $_fond_appliquer --recharger
+    $_fond_ici/appliquer.sh --recharger
     return 0
   fi
 }
 
+_fond_image() { [[ ${1:l} == *.(png|jpg|jpeg) && -f $1 && -r $1 ]] }
+
+# Image choisie en dernier avec « fond », ou rien.
+_fond_actuelle() {
+  sed -n 's/^background-image = "\(.*\)"$/\1/p' ${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/fond 2>/dev/null
+}
+
 _fond_bilan() {
-  (( $1 == 3 )) && print "Réglage écrit. Rechargez Ghostty avec Ctrl+Maj+, pour le voir."
+  (( $1 == 3 )) && print "Réglage écrit. Rechargez Ghostty pour le voir : Ctrl+Maj+, (macOS : Cmd+Maj+,)."
   return $(( $1 == 3 ? 0 : $1 ))
 }

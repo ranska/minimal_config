@@ -72,17 +72,22 @@ bureau si `notify-send` (paquet libnotify) est installé.
 ## Image de fond de Ghostty
 
 `fond` ouvre la liste des images avec fzf, et le fond change pendant que vous la parcourez. Entrée garde
-l'image, Échap remet la précédente.
+l'image, Échap remet la précédente. `Ctrl+F` ajoute l'image aux favoris (★) ou l'en retire (☆).
 
 | Commande | Effet |
 |---|---|
 | `fond ~/un/long/chemin` | mémorise ce dossier, puis ouvre la liste ; à faire une fois par dossier |
 | `fond` | ouvre la liste des dossiers mémorisés |
+| `fond fav` | ouvre la liste des favoris |
+| `fond fav ajouter`, `fond fav retirer` | ajoute ou retire l'image affichée, ou celle dont on donne le chemin |
 | `fond opacite 0.4` | règle l'opacité, de 0 à 1 (0.27 au départ) |
 | `fond aucun` | retire l'image |
 | `fond dossiers`, `fond oublier DOSSIER` | liste les dossiers, en retire un |
 
-Images PNG et JPEG seulement, avec Ghostty 1.2 ou plus récent. Le choix et les dossiers restent sur la machine,
+Images PNG et JPEG seulement, avec Ghostty 1.2 ou plus récent. Sous macOS, il faut un Ghostty pilotable par
+AppleScript (essayé avec la 1.4). Le greffon s'utilise aussi seul : chargez
+`plugins/fond_ghostty/fond_ghostty.plugin.zsh` dans zsh et ajoutez `config-file = ?fond` à la configuration de
+Ghostty. Le choix, les dossiers et les favoris restent sur la machine,
 hors du dépôt.
 
 ## Images et Yazi (plus tard)
