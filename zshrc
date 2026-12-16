@@ -134,6 +134,7 @@ alias vi='vim'
 
 alias ga='git add'
 alias gb='git branch'
+alias gc='git commit'
 alias gco='git checkout'
 alias gcd='git checkout develop'
 alias gcld='git checkout develop && git pull origin develop'
