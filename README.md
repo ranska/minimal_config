@@ -1,16 +1,17 @@
 # Configuration minimale : zsh, tmux 3.5a et Ghostty
 
 Mes fichiers de configuration pour un poste Linux, sans TPM, oh-my-zsh ni zplug.
-L'installation n'utilise pas le réseau : les greffons sont chargés s'ils sont présents, ignorés sinon.
+Les greffons sont chargés s'ils sont présents, ignorés sinon.
 
 ## Installer
 
 ```sh
 git clone https://github.com/ranska/minimal_config.git ~/minimal_config
-~/minimal_config/install.sh
+~/minimal_config/install.sh          # relie les fichiers de configuration, sans réseau
+~/minimal_config/install_plugin.sh   # clone depuis GitHub les greffons absents
 ```
 
-Le script crée des liens vers le dépôt. Un fichier déjà présent est renommé en `.avant-<date>`.
+`install.sh` crée des liens vers le dépôt. Un fichier déjà présent est renommé en `.avant-<date>`.
 
 | Fichier | Lien créé |
 |---|---|
@@ -21,7 +22,8 @@ Le script crée des liens vers le dépôt. Un fichier déjà présent est renomm
 
 ## Greffons
 
-Un greffon fourni par un paquet de la distribution est trouvé dans `/usr/share`. Sinon, placez-le ici :
+`install_plugin.sh` clone les greffons absents et ne touche pas aux autres, y compris ceux qu'un paquet de
+la distribution a placés dans `/usr/share`. Il les range ici :
 
 1. **tmux**, dans `~/.tmux/plugins/` : [tmux-sensible](https://github.com/tmux-plugins/tmux-sensible),
    [tmux-yank](https://github.com/tmux-plugins/tmux-yank), [tmux-open](https://github.com/tmux-plugins/tmux-open).
