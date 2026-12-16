@@ -4,8 +4,8 @@
 #   fond DOSSIER              mémorise ce dossier, puis choisit
 #   fond IMAGE                met directement cette image
 #   fond fav                  choisit parmi les favoris
-#   fond fav ajouter [IMAGE]  ajoute l'image donnée, ou celle affichée
-#   fond fav retirer [IMAGE]  retire l'image donnée, ou celle affichée
+#   fond fav ajouter [IMAGE]  ajoute l'image donnée, ou le fond actuel (ou : add)
+#   fond fav retirer [IMAGE]  retire l'image donnée, ou le fond actuel (ou : remove)
 #   fond fav liste            liste les favoris
 #   fond aucun                retire l'image de fond
 #   fond opacite 0.4          règle l'opacité, de 0 (invisible) à 1
@@ -72,20 +72,23 @@ _fond_favoris() {
     '')
       favoris=( ${(f)"$($_fond_ici/favoris.sh liste)"} )
       if (( ! $#favoris )); then
-        print -u2 "fond : aucun favori. Ajoutez-en avec Ctrl+F dans la liste, ou « fond fav ajouter »."
+        print -u2 "fond : aucun favori pour le moment."
+        print -u2 "  fond fav ajouter   ajoute l'image de fond actuelle"
+        print -u2 "  fond               ouvre la liste : Ctrl+F y ajoute l'image en surbrillance"
         return 1
       fi
       print -rNn -- $favoris | _fond_choisir 'favoris> ' ;;
-    liste)
+    liste|list)
       $_fond_ici/favoris.sh liste ;;
-    ajouter|retirer)
+    ajouter|add|retirer|remove)
+      local action=${${1/add/ajouter}/remove/retirer}
       local image=${2:-$(_fond_actuelle)}
       [[ -n $image ]] || { print -u2 "fond : aucune image affichée ; donnez un chemin"; return 1 }
       # Une image effacée du disque doit pouvoir quitter la liste.
-      if [[ $1 == ajouter ]] && ! _fond_image $image; then
+      if [[ $action == ajouter ]] && ! _fond_image $image; then
         print -u2 "fond : ce n'est pas une image PNG ou JPEG lisible : $image"; return 2
       fi
-      $_fond_ici/favoris.sh $1 ${image:A} && $_fond_ici/favoris.sh etat ${image:A} ;;
+      $_fond_ici/favoris.sh $action ${image:A} && $_fond_ici/favoris.sh etat ${image:A} ;;
     *)
       print -u2 "usage : fond fav [ajouter [IMAGE] | retirer [IMAGE] | liste]"; return 2 ;;
   esac
@@ -124,9 +127,15 @@ _fond_choisir() {
 
 _fond_image() { [[ ${1:l} == *.(png|jpg|jpeg) && -f $1 && -r $1 ]] }
 
-# Image choisie en dernier avec « fond », ou rien.
+# Image de fond actuelle, ou rien. Ghostty donne celle qui s'applique vraiment,
+# qu'elle vienne de « fond » ou d'un autre fichier de configuration.
 _fond_actuelle() {
-  sed -n 's/^background-image = "\(.*\)"$/\1/p' ${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/fond 2>/dev/null
+  emulate -L zsh
+  local ghostty=${commands[ghostty]:-/Applications/Ghostty.app/Contents/MacOS/ghostty} image
+  [[ -x $ghostty ]] && image=$($ghostty +show-config </dev/null 2>/dev/null | sed -n 's/^background-image = //p')
+  [[ -n $image ]] ||
+    image=$(sed -n 's/^background-image = "\(.*\)"$/\1/p' ${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/fond 2>/dev/null)
+  print -r -- $image
 }
 
 _fond_bilan() {
