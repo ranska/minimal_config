@@ -94,6 +94,17 @@ alias de projet et variables d'environnement vont là.
 2. `~/.tmux.conf.local`
 3. `~/.config/ghostty/local`
 
+## zsh par défaut
+
+Ghostty et tmux lancent zsh d'eux-mêmes. Pour en faire aussi le shell du compte :
+
+```sh
+chsh -s "$(command -v zsh)"
+```
+
+Le changement prend effet à la prochaine ouverture de session. Sur un poste dont les comptes sont gérés de
+façon centralisée (LDAP, Active Directory), `chsh` peut être refusé ; les réglages de Ghostty et de tmux suffisent.
+
 ## En cas de problème
 
 1. **`missing or unsuitable terminal: xterm-ghostty`** : ajoutez `term = xterm-256color` dans `~/.config/ghostty/local`.

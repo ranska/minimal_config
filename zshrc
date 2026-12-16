@@ -1,5 +1,21 @@
 # zsh sans oh-my-zsh ni zplug. Réglages propres à la machine : ~/.zshrc.local
 
+# --- Fonctions fournies avec zsh ---------------------------------------------
+# zsh cherche compinit et ses autres fonctions dans fpath. Une variable FPATH
+# héritée de l'environnement (modules, ksh…) remplace cette liste et provoque
+# « compinit: function definition file not found » : on la complète alors.
+_trouve=( $^fpath/compinit(N) )
+if (( ! $#_trouve )); then
+  for REPLY in /usr/share/zsh/{functions,$ZSH_VERSION/functions} \
+               ${commands[zsh]:A:h:h}/share/zsh/{$ZSH_VERSION/functions,functions}; do
+    _trouve=( $REPLY/**/compinit(N) )
+    (( $#_trouve )) && { fpath+=( $REPLY $REPLY/**/*(N/) ); break }
+  done
+  # Complétions ajoutées par les paquets (Debian et dérivées).
+  fpath+=( /usr/share/zsh/vendor-{functions,completions}(N/) /usr/local/share/zsh/site-functions(N/) )
+fi
+typeset +x FPATH        # ne pas la transmettre aux programmes lancés d'ici
+
 # --- Historique et complétion -----------------------------------------------
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
@@ -8,7 +24,12 @@ SAVEHIST=50000
 setopt share_history extended_history hist_ignore_dups hist_ignore_space
 setopt auto_cd auto_pushd pushd_ignore_dups interactive_comments
 
-autoload -Uz compinit && compinit
+if (( $#_trouve )); then
+  autoload -Uz compinit && compinit
+else
+  print -u2 "zsh : fonctions introuvables, complétion désactivée (paquet zsh-common ?)"
+fi
+unset _trouve
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
@@ -91,7 +112,7 @@ _invite_git() {
   [[ -n $(git status --porcelain 2>/dev/null | head -1) ]] && etat='%F{red}x'
   _git=" on %F{blue}git%f:%F{cyan}${b//\%/%%} $etat%f"
 }
-autoload -Uz add-zsh-hook && add-zsh-hook precmd _invite_git
+precmd_functions+=(_invite_git)
 PROMPT='
 %B%F{blue}#%f%b %F{cyan}%n%f @ %F{green}%m%f in %B%F{yellow}%~%f%b${_git} [%*]%(?.. C:%F{red}%?%f)
 %B%F{red}$%f%b '
