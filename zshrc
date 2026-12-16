@@ -54,6 +54,7 @@ bindkey '^F' vi-forward-word        # accepte la suggestion mot par mot
 # _greffon NOM met dans REPLY le fichier à charger, pris dans le premier
 # dossier qui le contient. Les absents sont notés : echo $greffons_absents
 _dossiers_greffons=(
+  ${_custom:h}/plugins              # greffons maison, fournis avec le dépôt
   ~/.local/share/zsh/plugins
   ~/.zsh/plugins
   ~/.zsh
@@ -97,6 +98,8 @@ if (( $+commands[fzf] )); then
     bindkey '^G^A' fzf-git-add-files
   fi
 fi
+
+_greffon fond_ghostty && source $REPLY   # commande « fond »
 
 # L'ordre compte : la coloration, puis la recherche dans l'historique.
 _greffon zsh-syntax-highlighting && source $REPLY

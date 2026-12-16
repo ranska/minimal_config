@@ -69,6 +69,22 @@ Une série compte 4 cycles de 25 min de travail et 5 min de pause ; la dernière
 Les durées se règlent en tête de `pomodoro.sh`. Les changements de phase s'affichent dans tmux, et sur le
 bureau si `notify-send` (paquet libnotify) est installé.
 
+## Image de fond de Ghostty
+
+`fond` ouvre la liste des images avec fzf, et le fond change pendant que vous la parcourez. Entrée garde
+l'image, Échap remet la précédente.
+
+| Commande | Effet |
+|---|---|
+| `fond ~/un/long/chemin` | mémorise ce dossier, puis ouvre la liste ; à faire une fois par dossier |
+| `fond` | ouvre la liste des dossiers mémorisés |
+| `fond opacite 0.4` | règle l'opacité, de 0 à 1 (0.27 au départ) |
+| `fond aucun` | retire l'image |
+| `fond dossiers`, `fond oublier DOSSIER` | liste les dossiers, en retire un |
+
+Images PNG et JPEG seulement, avec Ghostty 1.2 ou plus récent. Le choix et les dossiers restent sur la machine,
+hors du dépôt.
+
 ## Images et Yazi (plus tard)
 
 Les réglages sont déjà écrits, en commentaire et expliqués, dans `ghostty.config` et `tmux.conf`.
