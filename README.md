@@ -6,8 +6,8 @@ L'installation n'utilise pas le réseau : les greffons sont chargés s'ils sont 
 ## Installer
 
 ```sh
-git clone https://github.com/ranska/dotfiles_minimal.git ~/dotfiles_minimal
-~/dotfiles_minimal/install.sh
+git clone https://github.com/ranska/minimal_config.git ~/minimal_config
+~/minimal_config/install.sh
 ```
 
 Le script crée des liens vers le dépôt. Un fichier déjà présent est renommé en `.avant-<date>`.
@@ -66,6 +66,22 @@ Le préfixe tmux est `` ` `` ; tapez-le deux fois pour écrire le caractère.
 Une série compte 4 cycles de 25 min de travail et 5 min de pause ; la dernière pause dure 15 min.
 Les durées se règlent en tête de `pomodoro.sh`. Les changements de phase s'affichent dans tmux, et sur le
 bureau si `notify-send` (paquet libnotify) est installé.
+
+## Images et Yazi (plus tard)
+
+Les réglages sont déjà écrits, en commentaire et expliqués, dans `ghostty.config` et `tmux.conf`.
+Un `#` collé au mot marque une ligne à activer. Quand la machine sera prête :
+
+1. Installez [Yazi](https://yazi-rs.github.io/docs/installation) et `file`, seul outil indispensable.
+   Selon les aperçus voulus, ajoutez `ffmpeg` (vidéos), `poppler` (PDF), `resvg` (SVG), `jq` (JSON)
+   et 7-Zip (archives).
+2. Hors de tmux, lancez `yazi` dans Ghostty : les images s'affichent sans réglage.
+3. Pour tmux, recopiez dans `~/.tmux.conf.local`, sans le `#`, les trois premières lignes de la section
+   « Images et Yazi » de `tmux.conf`. La quatrième, `input-buffer-size`, demande tmux 3.6.
+4. Relancez tmux avec `tmux kill-server`, qui ferme toutes les sessions.
+
+Avec tmux 3.5a, une image de plus de 1 Mo peut ne pas s'afficher. La commande `y` est active
+dès que Yazi est installé.
 
 ## Réglages propres à une machine
 

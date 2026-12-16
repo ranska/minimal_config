@@ -117,6 +117,18 @@ alias gst='git status'
 
 alias tk='tmux kill-session -t'
 
+# Yazi, explorateur de fichiers : « y » l'ouvre et, en quittant, reste dans le
+# dernier dossier visité. Actif de lui-même dès que yazi est installé.
+if (( $+commands[yazi] )); then
+  y() {
+    local dossier tmp=$(mktemp -t yazi-cwd.XXXXXX)
+    yazi "$@" --cwd-file=$tmp
+    IFS= read -r -d '' dossier < $tmp
+    [[ -n $dossier && $dossier != $PWD ]] && builtin cd -- $dossier
+    rm -f -- $tmp
+  }
+fi
+
 # tmux sans argument, hors de tmux : rejoint la session « main » ou la crée.
 tmux() {
   if (( $# == 0 )) && [[ -z $TMUX ]]; then
