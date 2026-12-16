@@ -1,0 +1,3 @@
+# Réglages propres à la machine : jamais dans le dépôt, qui est public.
+/custom/*
+!/custom/README.md

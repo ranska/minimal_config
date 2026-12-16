@@ -87,12 +87,13 @@ dès que Yazi est installé.
 
 ## Réglages propres à une machine
 
-Ces fichiers sont lus s'ils existent et restent hors du dépôt, qui est public : adresses internes,
-alias de projet et variables d'environnement vont là.
+Ces fichiers sont lus s'ils existent et ne sont jamais publiés : adresses internes, alias de projet et
+variables d'environnement vont là.
 
-1. `~/.zshrc.local`
-2. `~/.tmux.conf.local`
-3. `~/.config/ghostty/local`
+1. **zsh** : `custom/before_zshrc` et `custom/after_zshrc`, dans le dépôt mais ignorés par git
+   ([mode d'emploi](custom/README.md)). `~/.zshrc.local` est lu aussi.
+2. **tmux** : `~/.tmux.conf.local`
+3. **Ghostty** : `~/.config/ghostty/local`
 
 ## zsh par défaut
 

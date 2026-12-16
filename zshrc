@@ -1,4 +1,11 @@
-# zsh sans oh-my-zsh ni zplug. Réglages propres à la machine : ~/.zshrc.local
+# zsh sans oh-my-zsh ni zplug.
+# Réglages propres à la machine, ignorés par git (voir custom/README.md) :
+#   custom/before_zshrc, chargé avant tout le reste ;
+#   custom/after_zshrc, chargé après tout le reste.
+
+# Dossier custom/ du dépôt, retrouvé en suivant le lien ~/.zshrc.
+_custom=${${(%):-%x}:A:h}/custom
+[[ -r $_custom/before_zshrc ]] && source $_custom/before_zshrc
 
 # --- Fonctions fournies avec zsh ---------------------------------------------
 # zsh cherche compinit et ses autres fonctions dans fpath. Une variable FPATH
@@ -161,4 +168,5 @@ tmux() {
 
 # --- Réglages locaux, hors du dépôt -----------------------------------------
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+[[ -r $_custom/after_zshrc ]] && source $_custom/after_zshrc
 true
