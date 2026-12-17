@@ -361,7 +361,7 @@ endfunction
 " E. GREFFONS FACULTATIFS ET RÉGLAGES PRIVÉS
 " =============================================================================
 
-" 43. Un greffon autorisé se range dans ~/.vim/pack/client/start/ : Vim le charge
+" 43. Un greffon autorisé se range dans ~/.vim/pack/greffons/start/ : Vim le charge
 "     seul. Si vim-gitgutter est là, il prend ces symboles.
 let g:gitgutter_sign_added = '🌱'
 let g:gitgutter_sign_modified = '🔸'
