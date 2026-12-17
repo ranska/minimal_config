@@ -1,0 +1,90 @@
+" Tous les raccourcis. <leader> est la touche espace.
+"
+"   <leader>vlm   ouvrir cette liste
+"   <leader>sv    prendre en compte une modification
+"
+" Les fonctions appelées (Fichiers, Chercher…) sont dans vimrc.
+
+" --- Configuration ---------------------------------------------------------
+" Cette liste, le vimrc, recharger les deux
+execute 'nnoremap <leader>vlm :vsplit' fnameescape(expand('<sfile>:p')) . '<CR>'
+nnoremap <leader>ev :vsplit $MYVIMRC<CR>
+nnoremap <leader>sv :source $MYVIMRC<CR>
+
+" --- Enregistrer, quitter --------------------------------------------------
+noremap  ♥     <Esc>:w<CR>
+inoremap ♥     <Esc>:w<CR>
+noremap  <F12> <Esc>:w<CR>
+inoremap <F12> <Esc>:w<CR>
+noremap  <leader>q <Esc>:q<CR>
+
+" --- Ouvrir un fichier -----------------------------------------------------
+" Avec fzf : ici, dans une fenêtre à côté, dans un onglet
+nnoremap <silent> <leader>a :call Fichiers('edit')<CR>
+nnoremap <silent> <leader>s :call Fichiers('vsplit')<CR>
+nnoremap <silent> <leader>é :call Fichiers('tabedit')<CR>
+" Explorateur à gauche ; <leader>w : sur le dossier du fichier
+noremap  <silent> ✔ :Lexplore<CR>
+noremap  <silent> ✓ :Lexplore<CR>
+inoremap <silent> ✔ <Esc>:Lexplore<CR>
+inoremap <silent> ✓ <Esc>:Lexplore<CR>
+nnoremap <silent> <leader>w :Lexplore %:p:h<CR>
+
+" --- Onglets et fenêtres ---------------------------------------------------
+" <leader>1 à <leader>9 : onglet de ce numéro
+for s:i in range(1, 9) | execute 'nnoremap <leader>' . s:i s:i . 'gt' | endfor
+" La fenêtre devient un onglet ; fenêtre suivante, précédente
+nnoremap <leader>st <C-w>T
+nnoremap <leader>n  <C-w>w
+nnoremap <leader>p  <C-w>p
+
+" --- Python ----------------------------------------------------------------
+" Tester le fichier, seulement le test sous le curseur ; exécuter le fichier
+nnoremap <silent> <leader>e  :call Lancer('tests')<CR>
+nnoremap <silent> <leader>ef :call Lancer('un test')<CR>
+nnoremap <silent> <leader>r  :call Lancer('fichier')<CR>
+" Liste des défauts trouvés par le linter ; mettre en forme
+nnoremap <silent> <leader>l :call Basculer('l')<CR>
+nnoremap <silent> <leader>g :call Formater()<CR>
+" Méthode suivante, précédente (map : ]m vient du mode Python de Vim) ;
+" aller à la définition (tags)
+map <C-n> ]m
+map <C-u> [m
+nnoremap <leader>tt <C-]>
+
+" --- Chercher, remplacer ---------------------------------------------------
+" Le mot ou la sélection, dans tout le projet ; è : montrer, masquer la liste
+nnoremap <silent> <leader>i :call Chercher(expand('<cword>'))<CR>
+xnoremap <silent> <leader>i y:call Chercher(@")<CR>
+nnoremap <silent> è :call Basculer('c')<CR>
+" La sélection, dans ce fichier : la chercher, la remplacer en confirmant
+xnoremap // y/<C-r>=Motif()<CR><CR>
+xnoremap <leader>sr y:%s/<C-r>=Motif()<CR>//gc<Left><Left><Left>
+
+" --- Se déplacer, modifier -------------------------------------------------
+" Fin de ligne ; sélection de lignes ; aller à une marque
+noremap  é $
+noremap  à V
+nnoremap <leader>b `
+" Changer le mot ; changer ce qui est entre parenthèses
+nnoremap ù cw
+nnoremap † cw
+nnoremap <leader>cp ci)
+" Noms_à_rallonge : aller après le _ suivant, changer jusqu'au _
+noremap  <leader>o f_l
+noremap  <leader>x ct_
+" Commenter la sélection ou un mouvement, la ligne
+nnoremap <silent> gc  :set operatorfunc=Commenter<CR>g@
+nnoremap <silent> gcc :set operatorfunc=Commenter<CR>g@_
+xnoremap <silent> gc  :<C-u>call Commenter('visuel')<CR>
+
+" --- Pendant la frappe -----------------------------------------------------
+" Complétion suivante, précédente ; ouvrir une ligne dessous
+inoremap † <C-n>
+inoremap ù <C-p>
+inoremap ii <Esc>o
+
+" --- Presse-papiers --------------------------------------------------------
+" Y envoyer la dernière copie ; mode collage, sans indentation automatique
+nnoremap <silent> <leader>y :call PressePapiers()<CR>
+nnoremap <leader>dl :set paste!<CR>

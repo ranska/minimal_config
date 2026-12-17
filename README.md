@@ -64,10 +64,12 @@ Le préfixe tmux est `` ` `` ; tapez-le deux fois pour écrire le caractère.
 ## Vim
 
 Le `vimrc` n'a besoin d'aucun greffon, seulement de Vim 8.2 ou plus récent. Les réglages y sont numérotés et
-expliqués. La touche `<espace>` introduit les commandes.
+expliqués. Les raccourcis sont à part, dans `vimrc.leader_map` : `<espace>vlm` l'ouvre à côté, `<espace>sv`
+recharge le tout après une modification.
 
 | Touche | Effet |
 |---|---|
+| `<espace>vlm` | voir et modifier tous les raccourcis |
 | `♥` ou `F12` | enregistrer |
 | `✔` | explorateur de fichiers |
 | `<espace>a`, `<espace>s`, `<espace>é` | ouvrir un fichier ici, à côté, dans un onglet (fzf) |

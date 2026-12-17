@@ -134,7 +134,6 @@ autocmd vimrc FileType python setlocal tabstop=4 shiftwidth=4 expandtab colorcol
 "     premier trouvé parmi ruff, flake8 et pylint ; sinon Python vérifie au moins
 "     la syntaxe. 🔴 erreur, 🟠 avertissement ; le message s'affiche en bas.
 "     (🟠 et non ⚠️, qui décale l'affichage dans tmux.)
-" 22. <espace>l : liste des défauts du fichier
 let s:linters = [
       \ ['ruff', 'check', '--quiet', '--output-format=concise'],
       \ ['flake8'],
@@ -181,10 +180,9 @@ endfunction
 
 autocmd vimrc BufWinEnter,BufWritePost *.py call s:Linter()
 autocmd vimrc CursorMoved *.py call s:LinterMessage()
-nnoremap <silent> <leader>l :call <SID>Basculer('l')<CR>
 
-" 23. <espace>g : remet le fichier en forme, avec ruff ou black en Python
-function! s:Formater() abort
+" 22. Mise en forme du fichier, avec ruff ou black en Python
+function! Formater() abort
   let outil = &filetype !=# 'python' ? '' : executable('ruff') ? 'ruff format -' : executable('black') ? 'black -q -' : 'aucun'
   if outil ==# 'aucun' | echo 'Ni ruff ni black : fichier inchangé' | return | endif
   if empty(outil) | call s:SansBouger('normal! gg=G') | return | endif
@@ -195,73 +193,39 @@ function! s:Formater() abort
   call setline(1, lignes)
   call winrestview(vue)
 endfunction
-nnoremap <silent> <leader>g :call <SID>Formater()<CR>
 
-" 24. <espace>e : teste le fichier avec pytest, en bas de l'écran ;
-"     <espace>ef : seulement le test sous le curseur
-" 25. <espace>r : exécute le fichier
-function! s:Lancer(...) abort
+" 23. Teste ou exécute le fichier dans un terminal, en bas de l'écran
+function! Lancer(...) abort
+  if &filetype !=# 'python' | echo 'Ce n''est pas un fichier Python' | return | endif
   update
   let fichier = expand('%:p')
   botright call term_start(['python3'] + (a:1 ==# 'fichier' ? [] : ['-m', 'pytest']) + [fichier]
         \ + (a:1 ==# 'un test' ? ['-k', matchstr(getline(search('^\s*\(async \)\?def test', 'bcnW')), 'def \zs\w\+')] : []),
         \ {'term_rows': 15, 'term_name': a:1 . ' : ' . fnamemodify(fichier, ':t')})
 endfunction
-autocmd vimrc FileType python nnoremap <buffer> <silent> <leader>e  :call <SID>Lancer('tests')<CR>
-autocmd vimrc FileType python nnoremap <buffer> <silent> <leader>ef :call <SID>Lancer('un test')<CR>
-autocmd vimrc FileType python nnoremap <buffer> <silent> <leader>r  :call <SID>Lancer('fichier')<CR>
 
-" 26. Ctrl+N et Ctrl+U : méthode suivante, précédente
-map <C-n> ]m
-map <C-u> [m
-
-" 27. Déjà dans Vim, rien à régler : K affiche la documentation Python du mot,
+" 24. Déjà dans Vim, rien à régler : K affiche la documentation Python du mot,
 "     Ctrl+X Ctrl+O complète les modules importés
 
 " =============================================================================
-" D. RACCOURCIS
+" D. FICHIERS, RECHERCHE, COMMENTAIRES
 " =============================================================================
 
-" 28. ♥ ou F12 : enregistrer, même pendant la frappe. <espace>q : quitter
-noremap  ♥     <Esc>:w<CR>
-inoremap ♥     <Esc>:w<CR>
-noremap  <F12> <Esc>:w<CR>
-inoremap <F12> <Esc>:w<CR>
-noremap  <leader>q <Esc>:q<CR>
-
-" 29. é : fin de ligne. à : sélection de lignes. ù ou † : changer le mot
-noremap  é $
-noremap  à V
-nnoremap ù cw
-nnoremap † cw
-
-" 30. Pendant la frappe : † et ù parcourent les complétions, ii ouvre une ligne
-inoremap † <C-n>
-inoremap ù <C-p>
-inoremap ii <Esc>o
-
-" 31. ✔ ou ✓ : explorateur de fichiers à gauche (NERDTree, ici celui de Vim).
-"     <espace>w : l'ouvrir sur le dossier du fichier
+" 25. Explorateur de fichiers à gauche (NERDTree, ici celui de Vim)
 let g:netrw_banner = 0
 let g:netrw_liststyle = 3
 let g:netrw_winsize = 25
 let g:netrw_browse_split = 4
 let g:netrw_altv = 1
-noremap  <silent> ✔ :Lexplore<CR>
-noremap  <silent> ✓ :Lexplore<CR>
-inoremap <silent> ✔ <Esc>:Lexplore<CR>
-inoremap <silent> ✓ <Esc>:Lexplore<CR>
-nnoremap <silent> <leader>w :Lexplore %:p:h<CR>
 
-" 32. <espace>a : ouvrir un fichier avec fzf et un aperçu ; <espace>s : dans une
-"     fenêtre à côté ; <espace>é : dans un onglet. Sans fzf : complétion de Vim
+" 26. Ouvrir un fichier avec fzf et un aperçu. Sans fzf : complétion de Vim
 for s:f in ['/usr/share/doc/fzf/examples/fzf.vim', '/usr/share/vim/vimfiles/plugin/fzf.vim',
       \ expand('~/.fzf/plugin/fzf.vim'), '/opt/homebrew/opt/fzf/plugin/fzf.vim']
   if filereadable(s:f) | execute 'source' s:f | break | endif
 endfor
 let s:ignores = ['.git', '__pycache__', '.venv', 'venv', 'node_modules', 'tmp', 'coverage',
       \ '.pytest_cache', '.ruff_cache', '.mypy_cache']
-function! s:Fichiers(ouvrir) abort
+function! Fichiers(ouvrir) abort
   if exists(':FZF') != 2 || !executable('fzf')
     set path=.,**
     return feedkeys(':' . get({'vsplit': 'vert sfind ', 'tabedit': 'tabfind '}, a:ouvrir, 'find '), 'n')
@@ -271,35 +235,32 @@ function! s:Fichiers(ouvrir) abort
   call fzf#run(fzf#wrap({'sink': a:ouvrir, 'options': ['--preview', apercu],
         \ 'source': 'find . -type d \( -name ' . join(s:ignores, ' -o -name ') . ' \) -prune -o -type f -print | sed "s|^\./||"'}))
 endfunction
-nnoremap <silent> <leader>a :call <SID>Fichiers('edit')<CR>
-nnoremap <silent> <leader>s :call <SID>Fichiers('vsplit')<CR>
-nnoremap <silent> <leader>é :call <SID>Fichiers('tabedit')<CR>
 
-" 33. <espace>i : cherche le mot, ou la sélection, dans tout le projet (CtrlSF)
-" 34. è : affiche ou masque la liste des résultats
-function! s:Chercher(texte) abort
+" 27. Recherche dans tout le projet, avec rg ou grep (CtrlSF). Basculer montre ou
+"     masque la liste des résultats, ou celle du linter
+function! Chercher(selection) abort
+  let texte = trim(matchstr(a:selection, '[^\n]\+'))
+  if empty(texte) | echo 'Rien à chercher' | return | endif
   let commande = executable('rg') ? 'rg --vimgrep --smart-case --fixed-strings -- '
         \ : 'grep -rnIF ' . join(map(copy(s:ignores), '"--exclude-dir=" . v:val')) . ' -- '
-  let lignes = systemlist(commande . shellescape(a:texte) . ' .')
-  call setqflist([], ' ', {'title': 'Recherche : ' . a:texte, 'lines': lignes, 'efm': '%f:%l:%c:%m,%f:%l:%m'})
-  if empty(lignes) | cclose | echo 'Aucun résultat pour « ' . a:texte . ' »' | else | botright copen | endif
+  let lignes = systemlist(commande . shellescape(texte) . ' .')
+  call setqflist([], ' ', {'title': 'Recherche : ' . texte, 'lines': lignes, 'efm': '%f:%l:%c:%m,%f:%l:%m'})
+  if empty(lignes) | cclose | echo 'Aucun résultat pour « ' . texte . ' »' | else | botright copen | endif
 endfunction
-function! s:Basculer(liste) abort
+function! Basculer(liste) abort
   let ouverte = filter(getwininfo(), a:liste ==# 'l' ? 'v:val.loclist' : 'v:val.quickfix && !v:val.loclist')
   if !empty(ouverte) | execute a:liste . 'close'
   elseif a:liste ==# 'l' && empty(getloclist(0)) | echo 'Aucun défaut'
   else | execute 'botright' a:liste . 'open' | endif
 endfunction
-nnoremap <silent> <leader>i :call <SID>Chercher(expand('<cword>'))<CR>
-xnoremap <silent> <leader>i y:call <SID>Chercher(@")<CR>
-nnoremap <silent> è :call <SID>Basculer('c')<CR>
 
-" 35. // : chercher la sélection. <espace>sr : la remplacer partout, en confirmant
-xnoremap // y/\V<C-r>=escape(@", '/\')<CR><CR>
-xnoremap <leader>sr y:%s/\V<C-r>=escape(@", '/\')<CR>//gc<Left><Left><Left>
+" La dernière copie, prête à servir de motif : ni caractère spécial, ni saut final
+function! Motif() abort
+  return '\V' . substitute(substitute(escape(@", '/\'), '\n$', '', ''), '\n', '\\n', 'g')
+endfunction
 
-" 36. gc : commenter la sélection ou un mouvement, gcc : la ligne (vim-commentary)
-function! s:Commenter(type) abort
+" 28. Commenter ou décommenter (vim-commentary)
+function! Commenter(type) abort
   let [debut, fin] = a:type ==# 'visuel' ? [line("'<"), line("'>")] : [line("'["), line("']")]
   let signe = trim(split(empty(&commentstring) ? '# %s' : &commentstring, '%s')[0])
   let lignes = filter(getline(debut, fin), 'v:val =~# "\\S"')
@@ -312,12 +273,9 @@ function! s:Commenter(type) abort
           \ : strpart(l, 0, marge) . signe . ' ' . strpart(l, marge))
   endfor
 endfunction
-nnoremap <silent> gc  :set operatorfunc=<SID>Commenter<CR>g@
-nnoremap <silent> gcc :set operatorfunc=<SID>Commenter<CR>g@_
-xnoremap <silent> gc  :<C-u>call <SID>Commenter('visuel')<CR>
 
-" 37. <espace>y : envoie la dernière copie dans le presse-papiers
-function! s:PressePapiers() abort
+" 29. Envoyer la dernière copie dans le presse-papiers
+function! PressePapiers() abort
   for outil in [['wl-copy', ''], ['xclip', ' -selection clipboard'], ['xsel', ' -ib'], ['pbcopy', '']]
     if executable(outil[0]) && (outil[0] !=# 'wl-copy' || !empty($WAYLAND_DISPLAY))
       call system(join(outil, ''), @") | echo 'Copié' | return
@@ -325,30 +283,6 @@ function! s:PressePapiers() abort
   endfor
   echo 'Aucun outil de presse-papiers : installez xclip'
 endfunction
-nnoremap <silent> <leader>y :call <SID>PressePapiers()<CR>
-
-" 38. <espace>1 à <espace>9 : onglets. <espace>st : la fenêtre devient un onglet.
-"     <espace>n et <espace>p : fenêtre suivante, précédente
-for s:i in range(1, 9) | execute 'nnoremap <leader>' . s:i s:i . 'gt' | endfor
-nnoremap <leader>st <C-w>T
-nnoremap <leader>n  <C-w>w
-nnoremap <leader>p  <C-w>p
-
-" 39. Noms à rallonge : <espace>o va après le _ suivant, <espace>x change jusqu'au _
-noremap <leader>o f_l
-noremap <leader>x ct_
-
-" 40. <espace>cp : changer ce qui est entre parenthèses. <espace>dl : mode collage
-nnoremap <leader>cp ci)
-nnoremap <leader>dl :set paste!<CR>
-
-" 41. <espace>b : aller à une marque. <espace>tt : aller à la définition (tags)
-nnoremap <leader>b  `
-nnoremap <leader>tt <C-]>
-
-" 42. <espace>ev : ouvrir ce fichier. <espace>sv : le recharger
-nnoremap <leader>ev :vsplit $MYVIMRC<CR>
-nnoremap <leader>sv :source $MYVIMRC<CR>
 
 " Exécute une commande sans déplacer le curseur ni perdre la recherche en cours
 function! s:SansBouger(commande) abort
@@ -358,15 +292,18 @@ function! s:SansBouger(commande) abort
 endfunction
 
 " =============================================================================
-" E. GREFFONS FACULTATIFS ET RÉGLAGES PRIVÉS
+" E. RACCOURCIS, GREFFONS FACULTATIFS, RÉGLAGES PRIVÉS
 " =============================================================================
 
-" 43. Un greffon autorisé se range dans ~/.vim/pack/greffons/start/ : Vim le charge
+" 30. Tous les raccourcis sont dans vimrc.leader_map ; <espace>vlm l'ouvre
+execute 'source' fnameescape(s:depot . '/vimrc.leader_map')
+
+" 31. Un greffon autorisé se range dans ~/.vim/pack/greffons/start/ : Vim le charge
 "     seul. Si vim-gitgutter est là, il prend ces symboles.
 let g:gitgutter_sign_added = '🌱'
 let g:gitgutter_sign_modified = '🔸'
 let g:gitgutter_sign_removed = '🔺'
 let g:gitgutter_sign_modified_removed = '💥'
 
-" 44. custom/after_vimrc : réglages de cette machine, ignorés par git
+" 32. custom/after_vimrc : réglages de cette machine, ignorés par git
 if filereadable(s:depot . '/custom/after_vimrc') | execute 'source' fnameescape(s:depot . '/custom/after_vimrc') | endif
