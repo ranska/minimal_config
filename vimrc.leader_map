@@ -28,7 +28,7 @@ noremap  <silent> ✔ :Lexplore<CR>
 noremap  <silent> ✓ :Lexplore<CR>
 inoremap <silent> ✔ <Esc>:Lexplore<CR>
 inoremap <silent> ✓ <Esc>:Lexplore<CR>
-nnoremap <silent> <leader>w :Lexplore %:p:h<CR>
+nnoremap <silent> <leader>w :call Explorateur(expand('%:p:h'))<CR>
 
 " --- Onglets et fenêtres ---------------------------------------------------
 " <leader>1 à <leader>9 : onglet de ce numéro

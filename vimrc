@@ -217,6 +217,18 @@ let g:netrw_liststyle = 3
 let g:netrw_winsize = 25
 let g:netrw_browse_split = 4
 let g:netrw_altv = 1
+" Historique et signets hors de ce dépôt
+let g:netrw_home = expand('~/.vim')
+
+" Montre un dossier dans l'explorateur, ouvert ou non. Si une fenêtre existe déjà,
+" « Lexplore dossier » la confond avec celle du fichier, et chaque ouverture affiche
+" ensuite « No matching autocommands: FileType netrw ».
+function! Explorateur(dossier) abort
+  let fenetres = filter(range(1, winnr('$')), 'getwinvar(v:val, "&filetype") ==# "netrw"')
+  if empty(fenetres) | execute 'Lexplore' fnameescape(a:dossier) | return | endif
+  execute fenetres[0] . 'wincmd w'
+  execute 'Explore' fnameescape(a:dossier)
+endfunction
 
 " 26. Ouvrir un fichier avec fzf et un aperçu. Sans fzf : complétion de Vim
 for s:f in ['/usr/share/doc/fzf/examples/fzf.vim', '/usr/share/vim/vimfiles/plugin/fzf.vim',

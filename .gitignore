@@ -2,5 +2,9 @@
 /custom/*
 !/custom/README.md
 
+# Historique et signets de l'explorateur de Vim
+.netrwhist
+.netrwbook
+
 # Dispositions propres à une machine ou à un clavier particulier
 keyboard_layout/local/
