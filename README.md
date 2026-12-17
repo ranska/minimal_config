@@ -93,8 +93,8 @@ Les couleurs sont dans `vim/colors`, un fichier par thème : `braise`, retenu pa
 ## Barre d'état et pomodoro
 
 ```
-0:zsh 1:vim🔵                                                                reste 18 min
- (╯°□°）╯︵ ┻━┻ main 📅 mer. 16/12/2026 · mois 12 …             🍅 Travail · cycle 2/4
+0:zsh 1:vim🔵                                                           reste 18 min  14h
+ (╯°□°）╯︵ ┻━┻ main 📅 mer. 16/12/2026 · mois 12 …        🍅 Travail · cycle 2/4  07m
 ```
 
 Une série compte 4 cycles de 25 min de travail et 5 min de pause ; la dernière pause dure 15 min.
