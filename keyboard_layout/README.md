@@ -7,23 +7,35 @@ Variante personnelle du bépo, pour un clavier AZERTY ISO (celui qui a une touch
 | `mac/bepow_v5.keylayout` | disposition pour Mac, au format Ukelele |
 | `mac/karabiner.json` | Karabiner : Verr. Maj devient Échap ; ⌘ et ⌥ de droite échangés |
 | `linux/symbols/bepow` | la même disposition pour Linux (XKB) |
-| `clavier.sh` | essai sous X11, sans droits d'administration |
+| `clavier.sh` | activation sous X11, sans droits d'administration |
 | `local/` | fichiers propres à une machine, ignorés par git |
 
-## Essayer sous Linux
+## Sous Linux (X11)
+
+Aucun droit d'administration, aucun redémarrage. Avec le `zshrc` de ce dépôt, `mon_clavier` remplace `./clavier.sh`.
 
 ```sh
-./clavier.sh verifier          # compile, sans rien changer
-./clavier.sh essayer           # active ; sans Entrée, l'ancien clavier revient après 30 secondes
-./clavier.sh essayer echange   # idem, avec Ctrl et Alt de gauche échangés
-./clavier.sh azerty            # repasse en AZERTY
+mon_clavier              # active bépow jusqu'à la fin de la session
+mon_clavier essayer      # l'active ; sans Entrée, l'ancien clavier revient après 30 secondes
+mon_clavier garder       # l'active, maintenant et à chaque ouverture de session
+mon_clavier azerty       # revient à l'AZERTY, maintenant et pour la suite
+mon_clavier claviers     # montre les claviers branchés et leur disposition
+mon_clavier verifier     # compile les dispositions, sans rien changer
 ```
 
-`echo $XDG_SESSION_TYPE` indique le type de session. Sous Wayland, la disposition compile aussi, mais le
-script ne sait pas encore l'activer.
+1. `garder` écrit un seul fichier, `~/.config/autostart/clavier-bepow.desktop` ; `azerty` le supprime. Après
+   un déplacement du dépôt, relancer `garder`.
+2. L'écran de connexion reste en AZERTY. Le verrouillage d'écran, lui, suit la session : il est en bépow.
+3. `essayer echange` et `garder echange` mettent Ctrl sous le pouce gauche, comme ⌘ sur le Mac : pratique pour
+   copier et coller dans les fenêtres. En contrepartie, les raccourcis du terminal (Ctrl + C, Ctrl + R)
+   changent eux aussi de place.
+4. `echo $XDG_SESSION_TYPE` indique le type de session. Sous Wayland, la disposition compile aussi, mais le
+   script ne sait pas encore l'activer.
 
-L'échange met Ctrl sous le pouce, comme ⌘ sur le Mac : pratique pour copier et coller dans les fenêtres. En
-contrepartie, les raccourcis du terminal (Ctrl + C, Ctrl + R) changent eux aussi de place.
+### Un clavier avec sa propre disposition
+
+Placer un fichier XKB dans `local/symbols/NOM` : il est chargé sur le clavier dont le nom contient `NOM`, sans
+tenir compte des majuscules. Les autres claviers restent en bépow. Après un branchement, relancer `mon_clavier`.
 
 ## Installer sur Mac
 

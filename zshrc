@@ -149,6 +149,10 @@ alias gst='git status'
 
 alias tk='tmux kill-session -t'
 
+# Disposition bépow (X11) : « mon_clavier » l'active, « mon_clavier azerty »
+# revient en arrière, « mon_clavier aide » montre le reste.
+alias mon_clavier="${(q)_custom:h}/keyboard_layout/clavier.sh"
+
 # Yazi, explorateur de fichiers : « y » l'ouvre et, en quittant, reste dans le
 # dernier dossier visité. Actif de lui-même dès que yazi est installé.
 if (( $+commands[yazi] )); then

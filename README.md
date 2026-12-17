@@ -94,6 +94,7 @@ hors du dépôt.
 ## Clavier bépow
 
 Le dossier [`keyboard_layout`](keyboard_layout/README.md) contient la disposition bépow, pour Mac et pour Linux.
+Sous X11, `mon_clavier garder` l'active à chaque session et `mon_clavier azerty` revient en arrière.
 
 ## Images et Yazi (plus tard)
 
