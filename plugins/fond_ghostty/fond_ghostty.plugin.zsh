@@ -71,6 +71,10 @@ fond() {
   (( $#dossiers )) || dossiers=( ~/Images(N/) ~/Pictures(N/) /usr/share/backgrounds(N/) )
   (( $#dossiers )) || { print -u2 "fond : indiquez un dossier d'images : fond DOSSIER"; return 1 }
 
+  # Un dossier rangé dans un autre donnerait ses images deux fois.
+  local d
+  for d in $dossiers; do dossiers=( ${dossiers:#${d%/}/*} ); done
+
   # La photothèque de macOS est laissée de côté.
   _fond_choisir "${phase:-fond}> " $phase < <(
     find -L $dossiers -name '*.photoslibrary' -prune -o -type f \
