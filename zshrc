@@ -149,6 +149,9 @@ alias gst='git status'
 
 alias tk='tmux kill-session -t'
 
+# Met à jour ce dépôt, crée les liens qui manquent, puis recharge zsh.
+alias maj_config="git -C ${(q)_custom:h} pull --ff-only && ${(q)_custom:h}/install.sh && exec zsh"
+
 # Disposition bépow (X11) : « mon_clavier » l'active, « mon_clavier azerty »
 # revient en arrière, « mon_clavier aide » montre le reste.
 alias mon_clavier="${(q)_custom:h}/keyboard_layout/clavier.sh"

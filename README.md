@@ -14,6 +14,9 @@ git clone https://github.com/ranska/minimal_config.git ~/minimal_config
 
 `install.sh` crée des liens vers le dépôt. Un fichier déjà présent est renommé en `.avant-<date>`.
 
+Ensuite, **`maj_config`** suffit : elle récupère les nouveautés, crée les liens qui manquent et recharge zsh.
+Un simple `git pull` ne crée pas le lien d'un fichier nouveau.
+
 | Fichier | Lien créé |
 |---|---|
 | `zshrc` | `~/.zshrc` |
