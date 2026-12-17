@@ -15,6 +15,13 @@
 # Dans la liste : flèches pour essayer, Ctrl+F pour ajouter l'image aux favoris
 # ou l'en retirer, Entrée pour garder, Échap pour annuler.
 #
+# Pendant le pomodoro de tmux, une ou plusieurs images par phase :
+#   fond travail              ouvre la liste ; Ctrl+F ajoute l'image au travail
+#   fond pause                de même pour les pauses
+#   fond grande_pause         de même ; sans image, celles des pauses servent
+#   fond travail ajouter [IMAGE] | retirer [IMAGE] | liste     comme « fond fav »
+#   fond pomodoro             montre les images de chaque phase
+#
 # Images PNG et JPEG, les seules que Ghostty accepte (1.2 ou plus récent).
 # La configuration de Ghostty doit contenir : config-file = ?fond
 
@@ -22,16 +29,21 @@ typeset -g _fond_ici=${${(%):-%x}:A:h}
 
 fond() {
   emulate -L zsh
-  local memoire=${XDG_STATE_HOME:-$HOME/.local/state}/fond_ghostty/dossiers
+  local memoire=${XDG_STATE_HOME:-$HOME/.local/state}/fond_ghostty/dossiers phase=
   local -a dossiers
   [[ -r $memoire ]] && dossiers=( ${(f)"$(<$memoire)"} )
 
   case ${1:-} in
     -h|--help|aide)
-      sed -n '3,17s/^# \{0,1\}//p' $_fond_ici/fond_ghostty.plugin.zsh
+      sed -n '3,24s/^# \{0,1\}//p' $_fond_ici/fond_ghostty.plugin.zsh
       return ;;
     fav|favoris)
       _fond_favoris "${@[2,-1]}"; return ;;
+    travail|pause|grande_pause)
+      (( $# > 1 )) && { _fond_phase "$@"; return }
+      phase=$1 ;;
+    pomodoro)
+      $_fond_ici/phases.sh bilan; return ;;
     aucun)
       $_fond_ici/appliquer.sh --aucun; _fond_bilan $?; return ;;
     opacite|opacité)
@@ -62,7 +74,33 @@ fond() {
   # La photothèque de macOS est laissée de côté.
   find -L $dossiers -name '*.photoslibrary' -prune -o -type f \
     \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 2>/dev/null |
-    _fond_choisir 'fond> '
+    _fond_choisir "${phase:-fond}> " $phase
+}
+
+# fond PHASE ajouter|retirer|liste
+_fond_phase() {
+  emulate -L zsh
+  local phase=$1 image=${3:-}
+  case $2 in
+    liste|list)
+      $_fond_ici/phases.sh liste $phase; return ;;
+    ajouter|add|retirer|remove)
+      [[ -n $image ]] || image=$(_fond_actuelle)
+      [[ -n $image ]] || { print -u2 "fond : aucune image affichée ; donnez un chemin"; return 1 }
+      if [[ $2 == (retirer|remove) ]]; then
+        # Le fichier, écrit à la main, peut contenir le chemin d'un lien.
+        $_fond_ici/phases.sh retirer $phase ${image:a}
+        $_fond_ici/phases.sh retirer $phase ${image:A}
+      elif _fond_image $image; then
+        $_fond_ici/phases.sh ajouter $phase ${image:A}
+      else
+        print -u2 "fond : ce n'est pas une image PNG ou JPEG lisible : $image"; return 2
+      fi || return
+      $_fond_ici/phases.sh etat $phase ${image:A}
+      $_fond_ici/phases.sh synchroniser >/dev/null ;;
+    *)
+      print -u2 "usage : fond $phase [ajouter [IMAGE] | retirer [IMAGE] | liste]"; return 2 ;;
+  esac
 }
 
 _fond_favoris() {
@@ -94,17 +132,32 @@ _fond_favoris() {
   esac
 }
 
-# Reçoit des chemins séparés par des octets nuls ; $1 est l'invite de fzf.
+# Reçoit des chemins séparés par des octets nuls ; $1 est l'invite de fzf. Avec
+# une phase du pomodoro en $2, Ctrl+F remplit cette phase au lieu des favoris, et
+# le fond d'avant est toujours remis.
 _fond_choisir() {
   emulate -L zsh
   (( $+commands[fzf] )) || { print -u2 "fond : fzf est absent"; return 1 }
 
+  # Les essais ne doivent pas se mêler aux changements du pomodoro.
+  $_fond_ici/phases.sh debut_choix $$ </dev/null
+  { _fond_essayer "$@" } always { $_fond_ici/phases.sh fin_choix $$ >/dev/null }
+}
+
+_fond_essayer() {
+  emulate -L zsh
   # L'événement « focus » suit chaque déplacement ; les anciens fzf ne le
   # connaissent pas, on se contente alors des flèches.
   local essai='execute-silent("$FOND_ICI/appliquer.sh" {})' touches
+  local basculer='"$FOND_ICI/favoris.sh" basculer {}' etat='"$FOND_ICI/favoris.sh" etat {}'
+  local aide='↑ ↓ essayer · Ctrl+F favori · Entrée garder · Échap annuler'
+  if [[ -n ${2:-} ]]; then
+    basculer="\"\$FOND_ICI/phases.sh\" basculer $2 {}" etat="\"\$FOND_ICI/phases.sh\" etat $2 {}"
+    aide='↑ ↓ essayer · Ctrl+F ajouter ou retirer · Entrée ou Échap finir'
+  fi
   fzf --bind focus:ignore --filter x </dev/null &>/dev/null
   if (( $? < 2 )); then touches="focus:$essai"; else touches="up:up+$essai,down:down+$essai"; fi
-  touches+=',ctrl-f:execute-silent("$FOND_ICI/favoris.sh" basculer {})+refresh-preview'
+  touches+=",ctrl-f:execute-silent($basculer)+refresh-preview"
 
   local reglage=${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/fond avant existait=0 choix
   [[ -r $reglage ]] && { existait=1; avant=$(<$reglage) }
@@ -113,14 +166,14 @@ _fond_choisir() {
   # le chemin complet et l'étoile des favoris.
   choix=$(FOND_ICI=$_fond_ici fzf --read0 --no-multi --delimiter / --with-nth -2.. \
       --height 40% --layout reverse --border --prompt $1 --bind $touches \
-      --preview '"$FOND_ICI/favoris.sh" etat {}' --preview-window up:1:noborder \
-      --header '↑ ↓ essayer · Ctrl+F favori · Entrée garder · Échap annuler')
+      --preview $etat --preview-window up:1:noborder --header $aide)
 
-  if [[ -n $choix ]]; then
+  if [[ -n $choix && -z ${2:-} ]]; then
     $_fond_ici/appliquer.sh $choix; _fond_bilan $?
   else
     if (( existait )); then print -r -- $avant > $reglage; else rm -f -- $reglage; fi
     $_fond_ici/appliquer.sh --recharger
+    [[ -n ${2:-} ]] && $_fond_ici/phases.sh bilan
     return 0
   fi
 }

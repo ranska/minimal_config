@@ -147,6 +147,35 @@ l'image, Échap remet la précédente. `Ctrl+F` ajoute l'image aux favoris (★)
 | `fond aucun` | retire l'image |
 | `fond dossiers`, `fond oublier DOSSIER` | liste les dossiers, en retire un |
 
+### Une image par phase du pomodoro
+
+Le fond peut suivre le pomodoro de tmux : au lancement, l'image habituelle est mise de côté ; à l'arrêt, elle
+revient. Suspendre ne change rien.
+
+| Commande | Effet |
+|---|---|
+| `fond travail` | ouvre la liste : `Ctrl+F` ajoute l'image au travail (★) ou l'en retire (☆) |
+| `fond pause`, `fond grande_pause` | de même pour les pauses |
+| `fond travail ajouter`, `retirer`, `liste` | comme `fond fav`, sans passer par la liste |
+| `fond pomodoro` | montre les images de chaque phase |
+
+Les images sont dans `~/.config/fond_ghostty/pomodoro`, hors du dépôt, modifiable à la main :
+
+```
+# un chemin par ligne, ~ accepté
+[travail]
+~/Images/foret.jpg
+~/Images/montagne.jpg
+[pause]
+~/Images/plage.png
+[grande_pause]
+```
+
+1. Plusieurs images dans une section se succèdent, une par phase.
+2. `[grande_pause]` vide : celles de `[pause]` servent. Autre section vide : l'image habituelle.
+3. Une image effacée du disque est sautée. Sans ce fichier, le pomodoro ne touche pas au fond.
+4. Un fond choisi à la main pendant un pomodoro reste jusqu'à la phase suivante, et devient l'image habituelle.
+
 Images PNG et JPEG seulement, avec Ghostty 1.2 ou plus récent. Sous macOS, il faut un Ghostty pilotable par
 AppleScript (essayé avec la 1.4). Le greffon s'utilise aussi seul : chargez
 `plugins/fond_ghostty/fond_ghostty.plugin.zsh` dans zsh et ajoutez `config-file = ?fond` à la configuration de

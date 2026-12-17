@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Pomodoro maison pour tmux, dans l'esprit de Workrave.
 #
-# Usage : pomodoro.sh menu CLIENT | lancer | suspendre | reprendre | arreter | temps | phase
+# Usage : pomodoro.sh menu CLIENT | lancer | suspendre | reprendre | arreter | temps | phase | etat
 #   menu  : menu tmux adapté à l'état courant (raccourci préfixe + T) ;
 #   temps : minutes restantes (ligne 1 de la barre d'état) ;
-#   phase : emoji, phase et cycle (ligne 2 de la barre d'état).
+#   phase : emoji, phase et cycle (ligne 2 de la barre d'état) ;
+#   etat  : phase et son numéro depuis le lancement, « travail 3 » ; rien à l'arrêt.
 #
 # Une série compte CYCLES cycles : TRAVAIL min de travail suivies de PAUSE min de pause,
 # la dernière pause étant remplacée par une grande pause de GRANDE_PAUSE min.
@@ -41,6 +42,20 @@ notifier() {  # $1 : titre ; $2 : message
   tmux display-message "$1 : $2"
 }
 
+# Prévient la commande « fond », si elle est dans le même dépôt, que la phase a changé.
+# En arrière-plan et sans sortie : la barre n'attend pas et n'affiche rien de plus.
+prevenir_fond() {
+  local reel=$SCRIPT lien phases
+  while lien=$(readlink "$reel"); do   # ce script est appelé par un lien
+    case "$lien" in
+      /*) reel=$lien ;;
+      *)  reel=$(dirname "$reel")/$lien ;;
+    esac
+  done
+  phases=$(dirname "$reel")/plugins/fond_ghostty/phases.sh
+  if [ -x "$phases" ]; then "$phases" synchroniser </dev/null >/dev/null 2>&1 & fi
+}
+
 # ---------------------------------------------------------------- commandes
 case "$1" in
   menu)
@@ -66,6 +81,7 @@ case "$1" in
     tmux display-message "Pomodoro repris" ;;
   arreter)
     rm -f "$ETAT" "$DERNIERE"
+    prevenir_fond
     tmux display-message "Pomodoro arrêté" ;;
 esac
 case "$1" in
@@ -106,12 +122,22 @@ while :; do
 done
 minutes=$(( (reste + 59) / 60 ))   # arrondi à la minute supérieure
 
+if [ "$1" = etat ]; then
+  case "$phase" in
+    travail)      echo "travail $(( num_serie * CYCLES + cycle - 1 ))" ;;
+    pause)        echo "pause $(( num_serie * (CYCLES - 1) + cycle - 1 ))" ;;
+    grande_pause) echo "grande_pause $num_serie" ;;
+  esac
+  exit 0
+fi
+
 # Notification au changement de phase (une seule fois, depuis l'affichage de la phase).
 if [ "$1" = "phase" ] && [ -z "$suspendu" ]; then
   id="$debut:$num_serie:$cycle:$phase"
   precedent=$(cat "$DERNIERE" 2>/dev/null)
   if [ "$id" != "$precedent" ]; then
     echo "$id" > "$DERNIERE"
+    prevenir_fond
     if [ -n "$precedent" ]; then
       case "$phase" in
         travail)      notifier "Pomodoro" "Au travail : cycle $cycle/$CYCLES, $TRAVAIL min" ;;
