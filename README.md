@@ -1,4 +1,4 @@
-# Configuration minimale : zsh, tmux 3.5a et Ghostty
+# Configuration minimale : zsh, tmux 3.5a, Vim et Ghostty
 
 Mes fichiers de configuration pour un poste Linux, sans TPM, oh-my-zsh ni zplug.
 Les greffons sont chargés s'ils sont présents, ignorés sinon.
@@ -19,6 +19,7 @@ git clone https://github.com/ranska/minimal_config.git ~/minimal_config
 | `zshrc` | `~/.zshrc` |
 | `tmux.conf` | `~/.tmux.conf` |
 | `pomodoro.sh` | `~/.config/tmux/pomodoro.sh` |
+| `vimrc` | `~/.vimrc` |
 | `ghostty.config` | `~/.config/ghostty/config` |
 
 ## Greffons
@@ -59,6 +60,30 @@ Le préfixe tmux est `` ` `` ; tapez-le deux fois pour écrire le caractère.
 | `Ctrl+G` puis `Ctrl+B` ou `Ctrl+A` | changer de branche, ajouter des fichiers à git |
 
 `tmux` sans argument rejoint la session `main`, ou la crée.
+
+## Vim
+
+Le `vimrc` n'a besoin d'aucun greffon, seulement de Vim 8.2 ou plus récent. Les réglages y sont numérotés et
+expliqués. La touche `<espace>` introduit les commandes.
+
+| Touche | Effet |
+|---|---|
+| `♥` ou `F12` | enregistrer |
+| `✔` | explorateur de fichiers |
+| `<espace>a`, `<espace>s`, `<espace>é` | ouvrir un fichier ici, à côté, dans un onglet (fzf) |
+| `<espace>i`, puis `è` | chercher le mot dans le projet, masquer les résultats |
+| `gcc`, `gc` | commenter la ligne, la sélection |
+| `<espace>l` | liste des défauts trouvés par le linter |
+| `<espace>g` | mettre en forme (ruff ou black) |
+| `<espace>e`, `<espace>ef` | tester le fichier, le test sous le curseur (pytest) |
+| `<espace>r` | exécuter le fichier |
+| `<espace>1` à `<espace>9` | changer d'onglet |
+
+Le linter est le premier trouvé parmi `ruff`, `flake8` et `pylint`. Sans eux, Vim signale au moins les erreurs
+de syntaxe. Dans un environnement virtuel, lancez Vim après l'avoir activé.
+
+Les couleurs sont dans `vim/colors`, un fichier par thème : `braise`, retenu par défaut, `miel`, `framboise`,
+`sobre` et `jellybeans_mini`. `:colorscheme miel` en essaie un ; la ligne `colorscheme` du `vimrc` fixe le choix.
 
 ## Barre d'état et pomodoro
 
@@ -138,8 +163,9 @@ variables d'environnement vont là.
 
 1. **zsh** : `custom/before_zshrc` et `custom/after_zshrc`, dans le dépôt mais ignorés par git
    ([mode d'emploi](custom/README.md)). `~/.zshrc.local` est lu aussi.
-2. **tmux** : `~/.tmux.conf.local`
-3. **Ghostty** : `~/.config/ghostty/local`
+2. **Vim** : `custom/after_vimrc`
+3. **tmux** : `~/.tmux.conf.local`
+4. **Ghostty** : `~/.config/ghostty/local`
 
 ## zsh par défaut
 
@@ -157,4 +183,5 @@ façon centralisée (LDAP, Active Directory), `chsh` peut être refusé ; les r�
 1. **`missing or unsuitable terminal: xterm-ghostty`** : ajoutez `term = xterm-256color` dans `~/.config/ghostty/local`.
 2. **Affichage brouillé dans tmux** : si `infocmp tmux-256color` échoue, ajoutez
    `set -g default-terminal "screen-256color"` dans `~/.tmux.conf.local`.
-3. **`Ctrl+R` n'ouvre pas fzf** : fzf est absent, ou ses raccourcis ne sont pas dans un dossier connu.
+3. **`E319` au lancement de Vim** : la machine n'a que `vim-tiny` ; il faut le paquet `vim` complet.
+4. **`Ctrl+R` n'ouvre pas fzf** : fzf est absent, ou ses raccourcis ne sont pas dans un dossier connu.

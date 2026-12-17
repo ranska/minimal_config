@@ -25,4 +25,5 @@ relier() {
 relier tmux.conf .tmux.conf
 relier pomodoro.sh .config/tmux/pomodoro.sh
 relier zshrc .zshrc
+relier vimrc .vimrc
 relier ghostty.config .config/ghostty/config
