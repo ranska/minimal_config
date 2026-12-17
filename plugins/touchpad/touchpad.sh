@@ -1,9 +1,14 @@
 #!/bin/sh
-# Sens du défilement à deux doigts sur le pavé tactile, sous Linux.
+# Pavé tactile sous Linux : sens du défilement, gestes à plusieurs doigts.
 #
 #   mon_touchpad classique   comme une molette : les doigts descendent, on va vers le bas
 #   mon_touchpad naturel     comme un téléphone : la page suit les doigts
-#   mon_touchpad info        réglage actuel et bureau détecté
+#   mon_touchpad gestes      active les gestes du Mac, à trois ou quatre doigts (GNOME, X11) :
+#                            haut : aperçu des fenêtres, bas : le fermer,
+#                            gauche et droite : bureau suivant et précédent
+#   mon_touchpad gestes non    les arrête
+#   mon_touchpad gestes essai  affiche les gestes reconnus, sans agir
+#   mon_touchpad info        réglages actuels et bureau détecté
 #
 # L'effet est immédiat et gardé d'une session à l'autre. Ni sudo, ni réseau.
 set -u
@@ -58,6 +63,72 @@ regler_x11() {  # $1 : 1 pour naturel, 0 pour classique
   done
 }
 
+# --- Gestes -------------------------------------------------------------------
+lanceur_gestes=${XDG_CONFIG_HOME:-$HOME/.config}/autostart/gestes-touchpad.desktop
+
+# Numéro du programme de gestes s'il tourne.
+gestes_actifs() {
+  pid=$(cat "${XDG_RUNTIME_DIR:-/tmp}/gestes-touchpad.pid" 2>/dev/null) && [ -n "$pid" ] || return 1
+  cat "/proc/$pid/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q 'gestes\.py' && echo "$pid"
+}
+
+arreter_gestes() {
+  pid=$(gestes_actifs) || return 0
+  kill "$pid" && sleep 0.3
+}
+
+gestes() {  # $1 : rien, non ou essai
+  case ${1:-} in
+    non)
+      arreter_gestes; rm -f "$lanceur_gestes"
+      echo "Gestes arrêtés, maintenant et pour les prochaines sessions."
+      return 0 ;;
+    ''|essai) ;;
+    *) echo "usage : mon_touchpad gestes [non | essai]" >&2; return 2 ;;
+  esac
+  if [ "$session" = wayland ]; then
+    echo "Sous Wayland, GNOME gère déjà ces gestes, à trois doigts." >&2; return 1
+  fi
+  case $bureau in
+    *GNOME*) ;;
+    *) echo "Ces gestes demandent GNOME ; bureau détecté : $bureau." >&2; return 1 ;;
+  esac
+  command -v python3 >/dev/null 2>&1 || { echo "Il manque python3." >&2; return 1; }
+
+  if [ "${1:-}" = essai ]; then
+    relancer=$(gestes_actifs)
+    arreter_gestes
+    trap : INT
+    python3 "$ici/gestes.py" essai
+    trap - INT
+    [ -n "$relancer" ] && lancer_gestes
+    return 0
+  fi
+
+  arreter_gestes
+  python3 "$ici/gestes.py" verifier || return 1
+  lancer_gestes || { echo "Le programme de gestes n'a pas démarré." >&2; return 1; }
+  mkdir -p "$(dirname "$lanceur_gestes")"
+  cat > "$lanceur_gestes" <<FIN
+[Desktop Entry]
+Type=Application
+Name=Gestes du pavé tactile
+Exec=python3 "$ici/gestes.py"
+FIN
+  echo "Gestes actifs, maintenant et à chaque ouverture de session."
+  echo "Essayez : trois ou quatre doigts vers le haut."
+}
+
+# Détaché du terminal : fermer la fenêtre ne l'arrête pas.
+lancer_gestes() {
+  setsid python3 "$ici/gestes.py" </dev/null >/dev/null 2>&1 &
+  for essai in 1 2 3 4 5 6 7 8 9 10; do
+    sleep 0.2
+    gestes_actifs >/dev/null && return 0
+  done
+  return 1
+}
+
 # --- Commandes ----------------------------------------------------------------
 regler() {  # $1 : classique ou naturel
   [ "$1" = naturel ] && { logique=true; nombre=1; } || { logique=false; nombre=0; }
@@ -106,16 +177,18 @@ info() {
     echo "pavé $id : $sens (pilote $pilote)"
   done
   [ -e "$lanceur" ] && echo "remis à chaque session : $(sed -n 's/.*demarrage //p' "$lanceur")"
+  gestes_actifs >/dev/null && echo "gestes  : actifs" || echo "gestes  : arrêtés"
   return 0
 }
 
 case ${1:-aide} in
   classique|naturel) regler "$1" ;;
+  gestes) gestes "${2:-}" ;;
   info) info ;;
   demarrage)
     # Le bureau règle parfois les périphériques après coup : on recommence.
     [ "${2:-}" = naturel ] && nombre=1 || nombre=0
     for attente in ${ATTENTES:-2 5 10}; do sleep "$attente"; regler_x11 $nombre >/dev/null; done ;;
-  aide|-h|--help) sed -n '2,8s/^# \{0,1\}//p' "$0" ;;
-  *) echo "usage : mon_touchpad classique | naturel | info" >&2; exit 2 ;;
+  aide|-h|--help) sed -n '2,14s/^# \{0,1\}//p' "$0" ;;
+  *) echo "usage : mon_touchpad classique | naturel | gestes | info | aide" >&2; exit 2 ;;
 esac

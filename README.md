@@ -149,13 +149,25 @@ versions, après un agrandissement au clavier. La taille choisie reste sur la ma
 Le dossier [`keyboard_layout`](keyboard_layout/README.md) contient la disposition bépow, pour Mac et pour Linux.
 Sous X11, `mon_clavier garder` l'active à chaque session et `mon_clavier azerty` revient en arrière.
 
-## Défilement du pavé tactile
+## Pavé tactile
 
 `mon_touchpad classique` remet le défilement à deux doigts dans le sens d'une molette, et
 `mon_touchpad naturel` dans celui d'un téléphone. L'effet est immédiat et gardé d'une session à l'autre,
 sans sudo. `mon_touchpad info` donne le réglage actuel.
 
 Fonctionne avec GNOME, Cinnamon et MATE, et avec les autres bureaux sous X11 si `xinput` est installé.
+
+`mon_touchpad gestes` active les gestes à trois ou quatre doigts sous GNOME avec X11, que GNOME réserve
+sinon à Wayland :
+
+| Geste | Effet |
+|---|---|
+| vers le haut | aperçu des fenêtres |
+| vers le bas | fermer l'aperçu |
+| vers la gauche, la droite | bureau suivant, précédent |
+
+`mon_touchpad gestes non` les arrête, et `mon_touchpad gestes essai` affiche ce que le pavé reconnaît. Il
+suffit de Python et d'un serveur X 21.1 ou plus récent : ni démon système, ni droit d'administrateur.
 
 ## Images et Yazi (plus tard)
 
