@@ -1,3 +1,6 @@
 # Réglages propres à la machine : jamais dans le dépôt, qui est public.
 /custom/*
 !/custom/README.md
+
+# Dispositions propres à une machine ou à un clavier particulier
+keyboard_layout/local/

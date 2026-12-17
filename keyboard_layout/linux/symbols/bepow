@@ -1,12 +1,14 @@
 // bépow : variante personnelle du bépo, pour un clavier AZERTY ISO sous Linux.
 //
-// Traduction, touche pour touche, de mac/bepow_v4.keylayout. À gauche, le nom
+// Traduction, touche pour touche, de mac/bepow_v5.keylayout. À gauche, le nom
 // XKB de la touche (position physique) ; à droite, ce qu'elle écrit.
 //
 // Niveaux : direct, Maj, Alt Gr, Maj + Alt Gr. Sur le Mac, Alt Gr est la touche
 // Option. Un point « · » signale un niveau sans caractère.
 //
-// À vérifier avant toute activation : voir README.md.
+// « ◌̂ » est un accent circonflexe mort : suivi de o, il donne ô.
+//
+// Pour essayer sans rien installer : voir README.md.
 
 default partial alphanumeric_keys modifier_keys
 xkb_symbols "basic" {
@@ -35,7 +37,7 @@ xkb_symbols "basic" {
     key <AD04> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ o           , O           , minus       , oacute       ] };  // o O - ó
     key <AD05> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ w           , W           , bracketleft , ediaeresis   ] };  // w W [ ë
     key <AD06> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ agrave      , Agrave      , ugrave      , aacute       ] };  // à À ù á
-    key <AD07> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ q           , Q           , backslash   , acircumflex  ] };  // q Q \ â   (le fichier du Mac écrit « 0x0e2 », code de â mal saisi)
+    key <AD07> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ q           , Q           , backslash   , acircumflex  ] };  // q Q \ â
     key <AD08> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ v           , V           , braceright  , ecircumflex  ] };  // v V } ê
     key <AD09> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ d           , D           , U253B       , Ecircumflex  ] };  // d D ┻ Ê
     key <AD10> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ l           , L           , ae          , AE           ] };  // l L æ Æ
@@ -54,17 +56,17 @@ xkb_symbols "basic" {
     key <AC09> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ s           , S           , U2501       , NoSymbol     ] };  // s S ━ ·
     key <AC10> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ r           , R           , greater     , NoSymbol     ] };  // r R > ·
     key <AC11> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ n           , N           , parenright  , ntilde       ] };  // n N ) ñ
-    key <BKSL> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ m           , M           , NoSymbol    , NoSymbol     ] };  // m M · ·
+    key <BKSL> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ m           , M           , oe          , OE           ] };  // m M œ Œ
 
     // Rangée du bas
-    key <LSGT> { type = "FOUR_LEVEL"                , [ asciicircum , asciitilde  , EuroSign    , dead_circumflex ] };  // ^ ~ € ◌̂   (accent circonflexe mort : puis o donne ô)
+    key <LSGT> { type = "FOUR_LEVEL"                , [ asciicircum , asciitilde  , EuroSign    , dead_circumflex ] };  // ^ ~ € ◌̂
     key <AB01> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ y           , Y           , U30CE       , EuroSign     ] };  // y Y ノ €
     key <AB02> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ x           , X           , bar         , uacute       ] };  // x X | ú
     key <AB03> { type = "FOUR_LEVEL"                , [ colon       , colon       , apostrophe  , exclamdown   ] };  // : : ' ¡
-    key <AB04> { type = "FOUR_LEVEL"                , [ period      , K           , slash       , iacute       ] };  // . K / í
+    key <AB04> { type = "FOUR_LEVEL"                , [ period      , ellipsis    , slash       , iacute       ] };  // . … / í
     key <AB05> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ k           , K           , asterisk    , NoSymbol     ] };  // k K * ·
     key <AB06> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ z           , Z           , exclamdown  , NoSymbol     ] };  // z Z ¡ ·
-    key <AB07> { type = "FOUR_LEVEL"                , [ U2020       , M           , thorn       , U2022        ] };  // † M þ •
+    key <AB07> { type = "FOUR_LEVEL"                , [ U2020       , U2728       , thorn       , U2022        ] };  // † ✨ þ •
     key <AB08> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ g           , G           , percent     , U203F        ] };  // g G % ‿
     key <AB09> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ h           , H           , questiondown, NoSymbol     ] };  // h H ¿ ·
     key <AB10> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ f           , F           , question    , questiondown ] };  // f F ? ¿

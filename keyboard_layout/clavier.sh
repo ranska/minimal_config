@@ -5,6 +5,9 @@
 #   ./clavier.sh essayer    l'active ; sans réponse, revient en arrière après 30 s
 #   ./clavier.sh azerty     repasse en AZERTY
 #
+# « essayer echange » échange en plus Ctrl et Alt à gauche : le pouce trouve
+# alors Ctrl, là où il trouve ⌘ sur un Mac.
+#
 # Rien n'est installé : le réglage disparaît à la fin de la session.
 
 ici=$(cd "$(dirname "$0")" && pwd)/linux
@@ -12,6 +15,13 @@ delai=${DELAI:-30}
 
 manque() { echo "$1 est absent : installez le paquet x11-xkb-utils." >&2; exit 1; }
 command -v xkbcomp >/dev/null || manque xkbcomp
+
+echange=
+case ${2:-} in
+  '') ;;
+  echange) echange='+ctrl(swap_lalt_lctl)' ;;
+  *) echo "Option inconnue : $2" >&2; exit 2 ;;
+esac
 
 travail=$(mktemp -d) || exit 1
 trap 'rm -rf "$travail"' EXIT
@@ -22,7 +32,7 @@ xkb_keymap {
   xkb_keycodes { include "evdev+aliases(azerty)" };
   xkb_types    { include "complete" };
   xkb_compat   { include "complete" };
-  xkb_symbols  { include "pc+bepow+inet(evdev)" };
+  xkb_symbols  { include "pc+bepow+inet(evdev)$echange" };
 };
 FIN
 
@@ -62,5 +72,5 @@ case ${1:-} in
   azerty)
     setxkbmap fr && echo "AZERTY rétabli." ;;
   *)
-    sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac
