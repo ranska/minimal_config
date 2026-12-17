@@ -72,9 +72,9 @@ fond() {
   (( $#dossiers )) || { print -u2 "fond : indiquez un dossier d'images : fond DOSSIER"; return 1 }
 
   # La photothèque de macOS est laissée de côté.
-  find -L $dossiers -name '*.photoslibrary' -prune -o -type f \
-    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 2>/dev/null |
-    _fond_choisir "${phase:-fond}> " $phase
+  _fond_choisir "${phase:-fond}> " $phase < <(
+    find -L $dossiers -name '*.photoslibrary' -prune -o -type f \
+      \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 2>/dev/null)
 }
 
 # fond PHASE ajouter|retirer|liste
@@ -115,7 +115,7 @@ _fond_favoris() {
         print -u2 "  fond               ouvre la liste : Ctrl+F y ajoute l'image en surbrillance"
         return 1
       fi
-      print -rNn -- $favoris | _fond_choisir 'favoris> ' ;;
+      _fond_choisir 'favoris> ' < <(print -rNn -- $favoris) ;;
     liste|list)
       $_fond_ici/favoris.sh liste ;;
     ajouter|add|retirer|remove)
@@ -135,6 +135,8 @@ _fond_favoris() {
 # Reçoit des chemins séparés par des octets nuls ; $1 est l'invite de fzf. Avec
 # une phase du pomodoro en $2, Ctrl+F remplit cette phase au lieu des favoris, et
 # le fond d'avant est toujours remis.
+# À appeler avec « < <(…) » et non derrière un « | » : zsh donnerait le terminal à
+# la première commande du tube, et fzf échouerait (« Failed to read /dev/tty »).
 _fond_choisir() {
   emulate -L zsh
   (( $+commands[fzf] )) || { print -u2 "fond : fzf est absent"; return 1 }
