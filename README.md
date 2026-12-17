@@ -9,6 +9,7 @@ Les greffons sont chargés s'ils sont présents, ignorés sinon.
 git clone https://github.com/ranska/minimal_config.git ~/minimal_config
 ~/minimal_config/install.sh          # relie les fichiers de configuration, sans réseau
 ~/minimal_config/install_plugin.sh   # clone depuis GitHub les greffons absents
+~/minimal_config/install_font.sh     # installe la police, sans sudo ni réseau
 ```
 
 `install.sh` crée des liens vers le dépôt. Un fichier déjà présent est renommé en `.avant-<date>`.
@@ -90,6 +91,24 @@ AppleScript (essayé avec la 1.4). Le greffon s'utilise aussi seul : chargez
 `plugins/fond_ghostty/fond_ghostty.plugin.zsh` dans zsh et ajoutez `config-file = ?fond` à la configuration de
 Ghostty. Le choix, les dossiers et les favoris restent sur la machine,
 hors du dépôt.
+
+## Police et taille du texte
+
+Le dossier `fonts` contient JetBrains Mono avec les icônes [Nerd Fonts](https://www.nerdfonts.com/) 3.2.1
+(`JetBrainsMono Nerd Font Mono`, quatre styles), sous [licence SIL OFL 1.1](fonts/OFL.txt).
+`install_font.sh` la copie dans `~/.local/share/fonts`, ou `~/Library/Fonts` sur Mac. Fermez ensuite Ghostty
+et rouvrez-le. Sans elle, Ghostty prend le JetBrains Mono qu'il contient.
+
+| Commande | Effet |
+|---|---|
+| `typo info` | taille, police, et si elle est installée |
+| `typo up`, `typo down` | un point de plus, un point de moins |
+| `typo 14` | cette taille, de 6 à 72 (`13.5` est possible) |
+| `typo origine` | revient à la taille de `ghostty.config` |
+
+Avant Ghostty 1.3, une fenêtre déjà ouverte ne change qu'avec `Ctrl+0`. Il en va de même, dans toutes les
+versions, après un agrandissement au clavier. La taille choisie reste sur la machine, dans
+`~/.config/ghostty/typo`.
 
 ## Clavier bépow
 
