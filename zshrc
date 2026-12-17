@@ -3,6 +3,10 @@
 #   custom/before_zshrc, chargé avant tout le reste ;
 #   custom/after_zshrc, chargé après tout le reste.
 
+# Programmes installés sans sudo (uv, pipx, pip --user…). -U : pas de doublon.
+typeset -U path PATH
+path=(~/.local/bin $path)
+
 # Dossier custom/ du dépôt, retrouvé en suivant le lien ~/.zshrc.
 _custom=${${(%):-%x}:A:h}/custom
 [[ -r $_custom/before_zshrc ]] && source $_custom/before_zshrc
