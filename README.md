@@ -149,6 +149,14 @@ versions, après un agrandissement au clavier. La taille choisie reste sur la ma
 Le dossier [`keyboard_layout`](keyboard_layout/README.md) contient la disposition bépow, pour Mac et pour Linux.
 Sous X11, `mon_clavier garder` l'active à chaque session et `mon_clavier azerty` revient en arrière.
 
+## Défilement du pavé tactile
+
+`mon_touchpad classique` remet le défilement à deux doigts dans le sens d'une molette, et
+`mon_touchpad naturel` dans celui d'un téléphone. L'effet est immédiat et gardé d'une session à l'autre,
+sans sudo. `mon_touchpad info` donne le réglage actuel.
+
+Fonctionne avec GNOME, Cinnamon et MATE, et avec les autres bureaux sous X11 si `xinput` est installé.
+
 ## Images et Yazi (plus tard)
 
 Les réglages sont déjà écrits, en commentaire et expliqués, dans `ghostty.config` et `tmux.conf`.
