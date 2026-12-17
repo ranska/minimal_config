@@ -187,6 +187,15 @@ tmux() {
   fi
 }
 
+# Sessions tmux décrites dans des fichiers : « mux », « mux NOM », « mux garder »,
+# « mux aide ». Tab complète les noms.
+alias mux="${(q)_custom:h}/plugins/mux/mux.sh"
+_mux() {
+  (( CURRENT == 2 )) && compadd -- garder editer liste retirer aide
+  compadd -- $(${_custom:h}/plugins/mux/mux.sh noms)
+}
+(( $+functions[compdef] )) && compdef _mux mux.sh
+
 # --- Réglages locaux, hors du dépôt -----------------------------------------
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
 [[ -r $_custom/after_zshrc ]] && source $_custom/after_zshrc
