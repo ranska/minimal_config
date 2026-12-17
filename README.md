@@ -45,7 +45,8 @@ Le préfixe tmux est `` ` `` ; tapez-le deux fois pour écrire le caractère.
 | préfixe + `h` `j` `k` `l` | changer de panneau |
 | préfixe + `T` | menu du pomodoro : lancer, suspendre, reprendre, arrêter |
 | préfixe + `p` | coller |
-| préfixe + `r` | recharger la configuration |
+| préfixe + `r` | recharger la configuration de tmux |
+| préfixe + `Z` | recharger zsh dans le panneau actif |
 | `y`, `o`, `Ctrl+O` en mode copie | copier, ouvrir, ouvrir dans l'éditeur |
 
 | zsh (mode vi) | Effet |
