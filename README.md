@@ -91,6 +91,10 @@ AppleScript (essayé avec la 1.4). Le greffon s'utilise aussi seul : chargez
 Ghostty. Le choix, les dossiers et les favoris restent sur la machine,
 hors du dépôt.
 
+## Clavier bépow
+
+Le dossier [`keyboard_layout`](keyboard_layout/README.md) contient la disposition bépow, pour Mac et pour Linux.
+
 ## Images et Yazi (plus tard)
 
 Les réglages sont déjà écrits, en commentaire et expliqués, dans `ghostty.config` et `tmux.conf`.

@@ -1,0 +1,79 @@
+// bépow : variante personnelle du bépo, pour un clavier AZERTY ISO sous Linux.
+//
+// Traduction, touche pour touche, de mac/bepow_v4.keylayout. À gauche, le nom
+// XKB de la touche (position physique) ; à droite, ce qu'elle écrit.
+//
+// Niveaux : direct, Maj, Alt Gr, Maj + Alt Gr. Sur le Mac, Alt Gr est la touche
+// Option. Un point « · » signale un niveau sans caractère.
+//
+// À vérifier avant toute activation : voir README.md.
+
+default partial alphanumeric_keys modifier_keys
+xkb_symbols "basic" {
+
+    name[Group1] = "bépow";
+
+    // Rangée des chiffres
+    key <TLDE> { type = "FOUR_LEVEL"                , [ U2714       , NoSymbol    , U2714       , NoSymbol     ] };  // ✔ · ✔ ·
+    key <AE01> { type = "FOUR_LEVEL"                , [ 1           , exclam      , asciitilde  , U256F        ] };  // 1 ! ~ ╯
+    key <AE02> { type = "FOUR_LEVEL"                , [ 2           , at          , ampersand   , degree       ] };  // 2 @ & °
+    key <AE03> { type = "FOUR_LEVEL"                , [ 3           , numbersign  , braceleft   , U25A1        ] };  // 3 # { □
+    key <AE04> { type = "FOUR_LEVEL"                , [ 4           , dollar      , semicolon   , UFE35        ] };  // 4 $ ; ︵
+    key <AE05> { type = "FOUR_LEVEL"                , [ 5           , percent     , bracketright, U253B        ] };  // 5 % ] ┻
+    key <AE06> { type = "FOUR_LEVEL"                , [ 6           , asciicircum , aacute      , U2501        ] };  // 6 ^ á ━
+    key <AE07> { type = "FOUR_LEVEL"                , [ 7           , ampersand   , ssharp      , NoSymbol     ] };  // 7 & ß ·
+    key <AE08> { type = "FOUR_LEVEL"                , [ 8           , asterisk    , iacute      , Ecircumflex  ] };  // 8 * í Ê
+    key <AE09> { type = "FOUR_LEVEL"                , [ 9           , parenleft   , oacute      , NoSymbol     ] };  // 9 ( ó ·
+    key <AE10> { type = "FOUR_LEVEL"                , [ 0           , parenright  , uacute      , NoSymbol     ] };  // 0 ) ú ·
+    key <AE11> { type = "FOUR_LEVEL"                , [ U2665       , braceleft   , udiaeresis  , NoSymbol     ] };  // ♥ { ü ·
+    key <AE12> { type = "FOUR_LEVEL"                , [ bracketright, braceright  , ntilde      , NoSymbol     ] };  // ] } ñ ·
+
+    // Rangée du haut
+    key <AD01> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ b           , B           , asciitilde  , NoSymbol     ] };  // b B ~ ·
+    key <AD02> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ eacute      , Eacute      , quotedbl    , udiaeresis   ] };  // é É " ü
+    key <AD03> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ p           , P           , equal       , equal        ] };  // p P = =
+    key <AD04> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ o           , O           , minus       , oacute       ] };  // o O - ó
+    key <AD05> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ w           , W           , bracketleft , ediaeresis   ] };  // w W [ ë
+    key <AD06> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ agrave      , Agrave      , ugrave      , aacute       ] };  // à À ù á
+    key <AD07> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ q           , Q           , backslash   , acircumflex  ] };  // q Q \ â   (le fichier du Mac écrit « 0x0e2 », code de â mal saisi)
+    key <AD08> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ v           , V           , braceright  , ecircumflex  ] };  // v V } ê
+    key <AD09> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ d           , D           , U253B       , Ecircumflex  ] };  // d D ┻ Ê
+    key <AD10> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ l           , L           , ae          , AE           ] };  // l L æ Æ
+    key <AD11> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ j           , J           , plus        , NoSymbol     ] };  // j J + ·
+    key <AD12> { type = "FOUR_LEVEL"                , [ grave       , grave       , NoSymbol    , plus         ] };  // ` ` · +
+
+    // Rangée de repos
+    key <AC01> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ a           , A           , parenleft   , parenleft    ] };  // a A ( (
+    key <AC02> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ u           , U           , less        , ugrave       ] };  // u U < ù
+    key <AC03> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ i           , I           , exclam      , idiaeresis   ] };  // i I ! ï
+    key <AC04> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ e           , E           , underscore  , underscore   ] };  // e E _ _
+    key <AC05> { type = "FOUR_LEVEL"                , [ comma       , numbersign  , numbersign  , numbersign   ] };  // , # # #
+    key <AC06> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ egrave      , Egrave      , ccedilla    , AE           ] };  // è È ç Æ
+    key <AC07> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ c           , C           , dollar      , Ccedilla     ] };  // c C $ Ç
+    key <AC08> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ t           , T           , at          , at           ] };  // t T @ @
+    key <AC09> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ s           , S           , U2501       , NoSymbol     ] };  // s S ━ ·
+    key <AC10> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ r           , R           , greater     , NoSymbol     ] };  // r R > ·
+    key <AC11> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ n           , N           , parenright  , ntilde       ] };  // n N ) ñ
+    key <BKSL> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ m           , M           , NoSymbol    , NoSymbol     ] };  // m M · ·
+
+    // Rangée du bas
+    key <LSGT> { type = "FOUR_LEVEL"                , [ asciicircum , asciitilde  , EuroSign    , dead_circumflex ] };  // ^ ~ € ◌̂   (accent circonflexe mort : puis o donne ô)
+    key <AB01> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ y           , Y           , U30CE       , EuroSign     ] };  // y Y ノ €
+    key <AB02> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ x           , X           , bar         , uacute       ] };  // x X | ú
+    key <AB03> { type = "FOUR_LEVEL"                , [ colon       , colon       , apostrophe  , exclamdown   ] };  // : : ' ¡
+    key <AB04> { type = "FOUR_LEVEL"                , [ period      , K           , slash       , iacute       ] };  // . K / í
+    key <AB05> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ k           , K           , asterisk    , NoSymbol     ] };  // k K * ·
+    key <AB06> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ z           , Z           , exclamdown  , NoSymbol     ] };  // z Z ¡ ·
+    key <AB07> { type = "FOUR_LEVEL"                , [ U2020       , M           , thorn       , U2022        ] };  // † M þ •
+    key <AB08> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ g           , G           , percent     , U203F        ] };  // g G % ‿
+    key <AB09> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ h           , H           , questiondown, NoSymbol     ] };  // h H ¿ ·
+    key <AB10> { type = "FOUR_LEVEL_SEMIALPHABETIC" , [ f           , F           , question    , questiondown ] };  // f F ? ¿
+
+    // Espace
+    key <SPCE> { type = "FOUR_LEVEL"                , [ space       , space       , space       , nobreakspace ] };  // ␣ ␣ ␣ ⍽   (une espace ordinaire ; espace insécable)
+
+    // Modificateurs
+    include "level3(ralt_switch)"   // Alt Gr donne les niveaux 3 et 4
+    include "capslock(escape)"      // Verr. Maj devient Échap, comme sur le Mac
+    include "compose(rctrl)"        // Ctrl droit : Compose, puis o et e donnent œ
+};
