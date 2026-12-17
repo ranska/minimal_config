@@ -127,7 +127,11 @@ hors du dépôt.
 Le dossier `fonts` contient JetBrains Mono avec les icônes [Nerd Fonts](https://www.nerdfonts.com/) 3.2.1
 (`JetBrainsMono Nerd Font Mono`, quatre styles), sous [licence SIL OFL 1.1](fonts/OFL.txt).
 `install_font.sh` la copie dans `~/.local/share/fonts`, ou `~/Library/Fonts` sur Mac. Fermez ensuite Ghostty
-et rouvrez-le. Sans elle, Ghostty prend le JetBrains Mono qu'il contient.
+et rouvrez-le. Sans elle, Ghostty prend sous Linux la police à chasse fixe du système, sans ligatures.
+
+Pour savoir laquelle sert vraiment : `ghostty +show-face --cp=0x41` doit répondre `JetBrainsMono NFM`
+(`JetBrainsMono Nerd Font Mono` sur Mac). Si la réponse est bonne mais que `=>` ne devient pas une flèche,
+une fenêtre de Ghostty est restée ouverte depuis l'installation.
 
 | Commande | Effet |
 |---|---|
