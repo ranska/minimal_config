@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
-# Sessions tmux décrites dans des fichiers, dans l'esprit de tmuxinator.
+# r_tmux : retrouver ses sessions tmux, dans l'esprit de tmuxinator.
 #
-#   mux                choisit une session dans la liste
-#   mux NOM            rejoint la session, ou la crée d'après son fichier
-#   mux garder [NOM]   enregistre la session en cours : fenêtres, panneaux, dossiers
-#   mux editer NOM     ouvre le fichier, ou en crée un à compléter
-#   mux liste          liste les sessions enregistrées (● : ouverte)
-#   mux retirer NOM    efface le fichier
+# Une session enregistrée (fenêtres, panneaux, dossiers) se recrée à
+# l'identique quand on la rappelle, par exemple après un redémarrage.
+#
+# Pour commencer :
+#   1. Disposez fenêtres et panneaux comme vous les aimez, puis :
+#        r_tmux garder appli     enregistre la session en cours sous le nom « appli »
+#   2.   r_tmux editer appli     ajoute les commandes à lancer (vim, serveur…)
+#   3.   r_tmux appli            rejoint la session, ou la recrée si elle est fermée
+#
+# Commandes :
+#   r_tmux                   choisit une session dans la liste
+#   r_tmux NOM               rejoint la session, ou la crée d'après son fichier
+#   r_tmux garder [NOM]      enregistre la session en cours
+#   r_tmux editer NOM        ouvre le fichier, ou en crée un à compléter
+#   r_tmux liste             liste les sessions enregistrées (● : ouverte)
+#   r_tmux retirer NOM       efface le fichier
+#   r_tmux aide              affiche cette aide
 #
 # Les fichiers sont dans ~/.config/tmux/sessions, lisibles par vous seul :
 #
@@ -21,18 +32,19 @@
 #   dossier = logs
 #   panneau = tail -f app.log
 #
-# Une section par fenêtre. « panneau » ouvre un panneau et y tape la commande,
-# s'il y en a une. « dossier » vaut pour les panneaux qui suivent ; un chemin
-# relatif part du dossier donné en tête.
+# Une section [nom] par fenêtre. « panneau » ouvre un panneau et y tape la
+# commande, s'il y en a une. « dossier » vaut pour les panneaux qui suivent ;
+# un chemin relatif part du dossier donné en tête. « disposition » : tiled,
+# even-horizontal, even-vertical, main-horizontal ou main-vertical.
 #
-# « mux garder » n'enregistre jamais les commandes : elles peuvent contenir un
-# mot de passe. Seules celles que vous écrivez vous-même sont lancées.
+# « r_tmux garder » n'enregistre jamais les commandes : elles peuvent contenir
+# un mot de passe. Seules celles que vous écrivez vous-même sont lancées.
 
 set -u
 umask 077
 DOSSIER=${XDG_CONFIG_HOME:-$HOME/.config}/tmux/sessions
 
-arret() { echo "mux : $*" >&2; exit 1; }
+arret() { echo "r_tmux : $*" >&2; exit 1; }
 
 # Lettres, chiffres, « - » et « _ » : tmux transforme le point et les deux-points.
 verifier_nom() {
@@ -115,7 +127,7 @@ ajouter_panneau() {
 dans() {
   local dossier=$1; shift
   if ! builtin cd -- "$dossier" 2>/dev/null; then
-    echo "mux : dossier absent, remplacé par ~ : $dossier" >&2
+    echo "r_tmux : dossier absent, remplacé par ~ : $dossier" >&2
     builtin cd -- "$HOME" || return 1
   fi
   tmux "$@"
@@ -152,7 +164,7 @@ creer() {
 }
 
 disposer() {
-  tmux select-layout -t "$1" "$2" 2>/dev/null || echo "mux : disposition ignorée : $2" >&2
+  tmux select-layout -t "$1" "$2" 2>/dev/null || echo "r_tmux : disposition ignorée : $2" >&2
 }
 
 rejoindre() {
@@ -162,7 +174,7 @@ rejoindre() {
 ouvrir() {
   verifier_nom "$1"
   if ! ouverte "$1"; then
-    [ -r "$DOSSIER/$1.ini" ] || arret "aucune session « $1 ». Pour la créer : mux editer $1"
+    [ -r "$DOSSIER/$1.ini" ] || arret "aucune session « $1 ». Pour la créer : r_tmux editer $1"
     lire "$DOSSIER/$1.ini"
     creer "$1" || arret "la session « $1 » n'a pas pu être créée entièrement"
   fi
@@ -201,7 +213,7 @@ decrire() {  # $1 : session
 garder() {
   local session nom fichier reponse
   if [ -n "${TMUX:-}" ]; then session=$(tmux display-message -p '#{session_name}'); else session=${1:-}; fi
-  [ -n "$session" ] || arret "hors de tmux, indiquez la session : mux garder NOM"
+  [ -n "$session" ] || arret "hors de tmux, indiquez la session : r_tmux garder NOM"
   nom=${1:-$session}; verifier_nom "$nom"
   ouverte "$session" || arret "la session « $session » n'est pas ouverte"
   fichier=$DOSSIER/$nom.ini
@@ -212,7 +224,7 @@ garder() {
   fi
   decrire "$session" > "$fichier.tmp" && mv "$fichier.tmp" "$fichier"
   echo "Session enregistrée : $fichier"
-  echo "Pour y ajouter des commandes : mux editer $nom"
+  echo "Pour y ajouter des commandes : r_tmux editer $nom"
 }
 
 editer() {
@@ -227,7 +239,7 @@ editer() {
 
 choisir() {
   local choix
-  [ -n "$(noms)" ] || arret "aucune session enregistrée. « mux garder » enregistre celle en cours, « mux editer NOM » en crée une."
+  [ -n "$(noms)" ] || arret "aucune session enregistrée. « r_tmux garder » enregistre celle en cours, « r_tmux editer NOM » en crée une."
   command -v fzf >/dev/null 2>&1 || { liste; return; }
   choix=$(liste | fzf --height 40% --layout reverse --border --prompt 'session> ') || return 0
   ouvrir "${choix:2}"
@@ -235,7 +247,7 @@ choisir() {
 
 case ${1:-} in
   '') choisir ;;
-  -h|--help|aide) sed -n '2,30s/^# \{0,1\}//p' "$0" ;;
+  -h|--help|aide) sed -n '2,/^$/s/^# \{0,1\}//p' "$0" ;;
   liste) liste ;;
   noms) noms ;;
   garder) garder "${2:-}" ;;

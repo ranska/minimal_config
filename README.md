@@ -92,15 +92,16 @@ Les couleurs sont dans `vim/colors`, un fichier par thème : `braise`, retenu pa
 
 ## Sessions tmux nommées
 
-`mux` ouvre des sessions décrites dans des fichiers, dans l'esprit de tmuxinator, sans Ruby ni YAML.
+`r_tmux` ouvre des sessions décrites dans des fichiers, dans l'esprit de tmuxinator, sans Ruby ni YAML.
 
 | Commande | Effet |
 |---|---|
-| `mux` | choisit une session dans la liste (fzf) |
-| `mux appli` | rejoint la session `appli`, ou la crée d'après son fichier |
-| `mux garder` | enregistre la session en cours ; `mux garder appli` lui donne un autre nom |
-| `mux editer appli` | ouvre le fichier, ou en crée un à compléter |
-| `mux liste`, `mux retirer appli` | liste les fichiers, en efface un |
+| `r_tmux` | choisit une session dans la liste (fzf) |
+| `r_tmux appli` | rejoint la session `appli`, ou la crée d'après son fichier |
+| `r_tmux garder` | enregistre la session en cours ; `r_tmux garder appli` lui donne un autre nom |
+| `r_tmux editer appli` | ouvre le fichier, ou en crée un à compléter |
+| `r_tmux liste`, `r_tmux retirer appli` | liste les fichiers, en efface un |
+| `r_tmux aide` | explique le fonctionnement et le format des fichiers |
 
 ```ini
 dossier = ~/projets/appli
@@ -118,7 +119,7 @@ panneau = tail -f app.log
 Une section par fenêtre, une ligne `panneau` par panneau, avec la commande à y lancer s'il y en a une. `dossier`
 vaut pour les panneaux qui suivent. Les fichiers sont dans `~/.config/tmux/sessions`, hors du dépôt.
 
-`mux garder` n'enregistre pas les commandes, qui peuvent contenir un mot de passe : il signale les programmes
+`r_tmux garder` n'enregistre pas les commandes, qui peuvent contenir un mot de passe : il signale les programmes
 ouverts par un commentaire. Seules les commandes que vous écrivez vous-même sont lancées.
 
 ## Barre d'état et pomodoro
