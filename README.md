@@ -53,7 +53,6 @@ Le préfixe tmux est `` ` `` ; tapez-le deux fois pour écrire le caractère.
 | préfixe + `r` | recharger la configuration de tmux |
 | préfixe + `Z` | recharger zsh dans le panneau actif |
 | `y`, `o`, `Ctrl+O` en mode copie | copier, ouvrir, ouvrir dans l'éditeur |
-| `†` et `✨` (Maj+`†`), dans Claude Code | reculer, avancer d'un mot (tmux les traduit en `Alt+B`, `Alt+F`) |
 
 | zsh (mode vi) | Effet |
 |---|---|
