@@ -5,7 +5,7 @@
 #   mon_touchpad naturel     comme un téléphone : la page suit les doigts
 #   mon_touchpad gestes      active les gestes du Mac, à trois ou quatre doigts (GNOME, X11) :
 #                            haut : aperçu des fenêtres, bas : le fermer,
-#                            gauche et droite : bureau suivant et précédent
+#                            gauche et droite : bureau voisin, dans le sens du défilement
 #   mon_touchpad gestes non    les arrête
 #   mon_touchpad gestes essai  affiche les gestes reconnus, sans agir
 #   mon_touchpad info        réglages actuels et bureau détecté

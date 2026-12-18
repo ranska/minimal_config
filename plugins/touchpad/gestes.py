@@ -3,7 +3,9 @@
 
   vers le haut      ouvre l'aperçu des fenêtres
   vers le bas       le ferme
-  gauche, droite    bureau suivant, précédent
+  gauche, droite    bureau voisin, dans le sens du défilement :
+                    classique (molette) : gauche ramène au bureau précédent
+                    naturel (téléphone) : gauche mène au bureau suivant
 
 Se lance avec « mon_touchpad gestes ». Sous X11, GNOME ignore ces gestes ; le
 serveur X (21.1 ou plus récent) les transmet pourtant à qui les demande. Aucun
@@ -126,8 +128,31 @@ def bureau(pas):
     X.XFlush(ecran)
 
 
+def defilement_naturel():
+    """Sens choisi par « mon_touchpad classique » ou « naturel », relu à chaque geste."""
+    try:
+        r = subprocess.run(["gsettings", "get", "org.gnome.desktop.peripherals.touchpad", "natural-scroll"],
+                           capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    return r.stdout.strip() != "false"
+
+
+def pas(sens):
+    """Les bureaux suivent le défilement : en naturel, ils suivent les doigts comme
+    une page ; en classique, ils vont dans l'autre sens, comme avec une molette."""
+    n = 1 if sens == "gauche" else -1
+    return n if defilement_naturel() else -n
+
+
 ACTIONS = {"haut": lambda: apercu(True), "bas": lambda: apercu(False),
-           "gauche": lambda: bureau(1), "droite": lambda: bureau(-1)}
+           "gauche": lambda: bureau(pas("gauche")), "droite": lambda: bureau(pas("droite"))}
+
+
+def effet(sens):
+    if sens in ("haut", "bas"):
+        return "ouvre l'aperçu" if sens == "haut" else "ferme l'aperçu"
+    return "bureau suivant" if pas(sens) == 1 else "bureau précédent"
 
 
 def ecouter(extension, agir):
@@ -163,7 +188,7 @@ def main():
     elif mode == "essai":
         extension = preparer()
         print("Glissez trois ou quatre doigts sur le pavé. Ctrl+C pour finir.", flush=True)
-        ecouter(extension, lambda sens, doigts: print(f"{doigts} doigts vers : {sens}", flush=True))
+        ecouter(extension, lambda sens, doigts: print(f"{doigts} doigts vers : {sens} ({effet(sens)})", flush=True))
     elif mode:
         arret("usage : gestes.py [essai | verifier]")
     else:

@@ -226,7 +226,11 @@ sinon à Wayland :
 |---|---|
 | vers le haut | aperçu des fenêtres |
 | vers le bas | fermer l'aperçu |
-| vers la gauche, la droite | bureau suivant, précédent |
+| vers la gauche, la droite | bureau voisin, dans le sens du défilement |
+
+Les bureaux suivent le réglage du défilement. En `classique`, comme avec une molette, glisser vers la gauche
+ramène au bureau précédent ; en `naturel`, comme sur un téléphone, il mène au bureau suivant. Le réglage est
+relu à chaque geste : `mon_touchpad classique` ou `naturel` prend effet aussitôt.
 
 `mon_touchpad gestes non` les arrête, et `mon_touchpad gestes essai` affiche ce que le pavé reconnaît. Il
 suffit de Python et d'un serveur X 21.1 ou plus récent : ni démon système, ni droit d'administrateur.
