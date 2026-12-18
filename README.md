@@ -58,6 +58,7 @@ Le préfixe tmux est `` ` `` ; tapez-le deux fois pour écrire le caractère.
 |---|---|
 | ↑ ↓, ou `k` `j` en mode commande | chercher dans l'historique à partir du texte saisi |
 | `Ctrl+F` | accepter un mot de la suggestion |
+| `†` (bépow, à droite du `N`) | accepter la suggestion jusqu'à l'espace suivante, chemin compris |
 | `Ctrl+R`, `Ctrl+T` | historique, fichiers (fzf) |
 | `Ctrl+Espace` | liste des widgets fzf |
 | `Ctrl+G` puis `Ctrl+B` ou `Ctrl+A` | changer de branche, ajouter des fichiers à git |

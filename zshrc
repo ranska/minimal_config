@@ -53,6 +53,7 @@ bindkey '^?' backward-delete-char
 bindkey '^A' beginning-of-line
 bindkey '^E' end-of-line
 bindkey '^F' vi-forward-word        # accepte la suggestion mot par mot
+bindkey '†' vi-forward-blank-word  # bépow : jusqu'à l'espace suivante, chemin compris
 
 # --- Greffons ---------------------------------------------------------------
 # _greffon NOM met dans REPLY le fichier à charger, pris dans le premier
